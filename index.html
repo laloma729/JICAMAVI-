@@ -70,7 +70,7 @@ h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
 <div class="row"><input id="an" placeholder="Nombre (ej. Mamá)" maxlength="20" autocomplete="off"></div>
 <div class="row"><input id="ac" placeholder="Su código de 6 letras" maxlength="6" autocapitalize="characters" autocomplete="off"><button class="btn go" id="ad">Añadir</button></div>
 </div>
-<p style="font-size:.78rem;color:#9aa0d0;margin:14px 6px;line-height:1.5">Para recibir llamadas y mensajes, la app tiene que estar abierta y con wifi. Cada persona necesita instalar FamiVoz y pasarle su código a la otra.</p>
+<p style="font-size:.78rem;color:#9aa0d0;margin:14px 6px;line-height:1.5">Activa las notificaciones para recibir avisos cuando te escriban o llamen. Para contestar una llamada, abre FamiVoz desde el aviso. Todos necesitáis conexión a internet; algunas redes pueden requerir un servidor TURN.</p>
 </main>
 
 <section id="chat" hidden>
@@ -111,7 +111,7 @@ function status(ok,txt){$('#dt').className='dot '+(ok===true?'ok':ok===false?'ba
 /* conexión */
 async function notifyUser(code,title,body,type){
   if(!API_READY)return;
-  try{await fetch(API_BASE+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,title,body,url:'/',data:{type,from:me,name:myName}})});}catch(e){console.warn('No se pudo enviar la notificación',e);}
+  try{await fetch(API_BASE+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,title,body,url:'/?incoming='+encodeURIComponent(type)+'&from='+encodeURIComponent(me)+'&name='+encodeURIComponent(myName||'Familia'),data:{type,from:me,name:myName}})});}catch(e){console.warn('No se pudo enviar la notificación',e);}
 }
 function urlBase64ToUint8Array(value){
   const pad='='.repeat((4-value.length%4)%4),base=(value+pad).replace(/-/g,'+').replace(/_/g,'/');

@@ -1,0 +1,18 @@
+{
+  "name": "FamiVoz",
+  "short_name": "FamiVoz",
+  "description": "Comunicación familiar por mensajes, fotos y llamadas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0c1f",
+  "theme_color": "#0b0c1f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

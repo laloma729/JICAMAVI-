@@ -1,0 +1,315 @@
+Eres mi programador personal. Yo NO sé programar, así que explícame todo en español, muy sencillo, paso a paso, diciéndome exactamente dónde pulsar. Cada archivo me lo das completo, en su propio bloque de código y con su nombre encima, listo para copiar y pegar. No me des trozos ni "..." ni me digas que complete yo nada.
+
+PROYECTO
+Se llama FamiVoz. Es una web instalable en el móvil (PWA) para que mi madre y mis hijas hablen por wifi: mensajes, fotos, llamadas y videollamadas. Mis hijas no tienen tarjeta SIM, solo wifi. Ahora mismo funciona con un servidor público gratuito de PeerJS, y quiero pasar a tener lo mío.
+
+LO QUE QUIERO QUE ME HAGAS
+
+1) Dos repositorios de GitHub:
+   - "famivoz": la web (index.html, manifest.json, sw.js e iconos), publicada con GitHub Pages.
+   - "famivoz-server": el servidor, en Node.js.
+
+2) El servidor (famivoz-server), para subirlo gratis a Render:
+   - Un servidor PeerJS propio (paquete npm "peer") en la ruta /peerjs.
+   - Una ruta POST /subscribe para guardar la suscripción de notificaciones de cada código de usuario.
+   - Una ruta POST /notify para avisar a un código de que le llaman o le han escrito, con web-push y claves VAPID.
+   - CORS permitido solo para mi web de GitHub Pages.
+   - Que se pueda mantener despierto (ruta GET /ping, para usarla con UptimeRobot, porque Render gratis se duerme).
+   - Dime cómo generar las claves VAPID y dónde ponerlas como variables de entorno en Render.
+
+3) Cambios en la web (index.html) para que use mi servidor:
+   - Que el Peer se conecte a mi servidor en vez del público (host, path "/peerjs", secure true).
+   - Un service worker (sw.js) y un manifest.json para que se instale como app y reciba notificaciones aunque esté cerrada.
+   - Al abrir la app: pedir permiso de notificaciones y mandar la suscripción a /subscribe con mi código.
+   - Al llamar o mandar un mensaje: avisar a /notify para que le suene el móvil a la otra persona aunque tenga la app cerrada. Al tocar la notificación se abre la app y aparece la llamada entrante.
+   - Mantener todo lo que ya funciona: lista de familia, chat, fotos, llamada, videollamada, colgar, silenciar.
+
+4) Llamadas que conecten en cualquier wifi: dime cuál es la mejor opción GRATIS de servidor TURN (por ejemplo Metered u otra con plan gratuito), cómo sacar las claves y dónde ponerlas en el código.
+
+5) Al final, una lista numerada de pasos para ponerlo todo en marcha, con lo que tengo que pulsar en GitHub, Render y el móvil. Si algo no se puede hacer gratis o no es posible, dímelo claro.
+
+IMPORTANTE
+- Si no estás seguro de algo, dímelo, no te inventes cosas.
+- Avísame de cualquier limitación (por ejemplo, de iPhone o de Android).
+- Ve por partes: primero el servidor, y cuando te diga "siguiente", pasamos a la web.
+
+Este es el código actual de mi web (index.html). Es la base sobre la que tienes que trabajar:
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c1f">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>FamiVoz</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eceeff;background:radial-gradient(120% 60% at 90% -5%,#5b2bd6 0%,transparent 55%),radial-gradient(90% 50% at -10% 100%,#0e7490 0%,transparent 60%),#0b0c1f;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px}
+.logo{font-weight:800;font-size:1.4rem;background:linear-gradient(90deg,#22d3ee,#f0abfc,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin-right:6px}
+.dot.ok{background:#34f5b0;box-shadow:0 0 8px #34f5b0}.dot.bad{background:#ef4444}
+#st{font-size:.8rem;color:#b8bdf0}
+main{flex:1;overflow:auto;padding:0 14px 20px}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:14px;backdrop-filter:blur(14px)}
+.mycode{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.mycode b{font-size:1.5rem;letter-spacing:.15em;color:#7ee9ff}
+.mycode small{display:block;color:#b8bdf0;font-size:.75rem}
+.btn{border:0;border-radius:16px;padding:11px 16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.go{background:linear-gradient(135deg,#22d3ee,#a855f7);color:#0b0c1f;font-weight:700;border:0}
+input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px 14px;width:100%}
+.row{display:flex;gap:8px;margin-top:8px}
+h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
+.ct{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0b0c1f;background:linear-gradient(135deg,#f0abfc,#22d3ee);flex:none}
+.ct .n{flex:1}.ct small{color:#b8bdf0}
+.bd{background:#22d3ee;color:#0b0c1f;border-radius:99px;padding:2px 9px;font-weight:800;font-size:.8rem}
+#chat{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#0b0c1f}
+#chat header{gap:8px;justify-content:flex-start}
+#chat .t{flex:1;font-weight:700}
+.ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:1.2rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+#ms{flex:1;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:10px 13px;border-radius:18px;line-height:1.4;word-break:break-word}
+.m.i{background:rgba(255,255,255,.1);align-self:flex-start;border-bottom-left-radius:5px}
+.m.o{background:linear-gradient(135deg,#22d3ee,#a855f7);color:#0b0c1f;font-weight:600;align-self:flex-end;border-bottom-right-radius:5px}
+.m img{max-width:100%;border-radius:12px;display:block}
+.comp{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+.ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(70% 45% at 50% 35%,#7c3aed88,transparent 70%),#070816}
+#rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#lv{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:96px;height:130px;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.5);z-index:2;background:#222;transform:scaleX(-1)}
+.who{position:relative;z-index:2;text-align:center;text-shadow:0 2px 12px #000}
+.who .av{width:120px;height:120px;font-size:2.6rem;margin:0 auto 12px}
+.ctl{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;z-index:2}
+.ctl .ic{width:62px;height:62px;border-radius:50%;font-size:1.4rem}
+.red{background:#ef4444!important;border-color:#ef4444!important}.grn{background:#22c55e!important;border-color:#22c55e!important}
+#tt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2250;border:1px solid #a855f7;padding:10px 16px;border-radius:99px;z-index:30;font-size:.9rem}
+</style>
+</head>
+<body>
+<header><span class="logo">FamiVoz</span><span id="st"><span class="dot" id="dt"></span><span id="sx">Conectando…</span></span></header>
+<main>
+<div class="glass">
+<div class="mycode"><div style="flex:1"><small>Tu código (dáselo a tu familia)</small><b id="me"></b></div><button class="btn" id="cp">Copiar</button></div>
+<input id="nm" placeholder="Tu nombre" maxlength="20" autocomplete="off">
+</div>
+<h2>Familia</h2>
+<div id="cl"></div>
+<div class="glass" style="margin-top:6px">
+<b>Añadir persona</b>
+<div class="row"><input id="an" placeholder="Nombre (ej. Mamá)" maxlength="20" autocomplete="off"></div>
+<div class="row"><input id="ac" placeholder="Su código de 6 letras" maxlength="6" autocapitalize="characters" autocomplete="off"><button class="btn go" id="ad">Añadir</button></div>
+</div>
+<p style="font-size:.78rem;color:#9aa0d0;margin:14px 6px;line-height:1.5">Para recibir llamadas y mensajes, la app tiene que estar abierta y con wifi. Cada persona necesita instalar FamiVoz y pasarle su código a la otra.</p>
+</main>
+
+<section id="chat" hidden>
+<header><button class="ic" id="bk" aria-label="Volver">←</button><span class="t" id="ct"></span><button class="ic" id="c1" aria-label="Llamar">📞</button><button class="ic" id="c2" aria-label="Videollamada">🎥</button></header>
+<div id="ms"></div>
+<div class="comp"><button class="ic" id="ph" aria-label="Enviar foto">📷</button><input id="tx" placeholder="Escribe un mensaje" autocomplete="off"><button class="ic go" id="sd" aria-label="Enviar">➤</button><input type="file" id="fl" accept="image/*" hidden></div>
+</section>
+
+<section class="ov" id="call" hidden>
+<video id="rv" playsinline autoplay></video><video id="lv" playsinline autoplay muted></video>
+<div class="who"><div class="av" id="ca"></div><h1 id="cn"></h1><p id="cs"></p></div>
+<div class="ctl"><button class="ic" id="mu" aria-label="Silenciar">🎤</button><button class="ic" id="cm" aria-label="Cámara">📷</button><button class="ic red" id="hg" aria-label="Colgar">📵</button></div>
+</section>
+
+<section class="ov" id="inc" hidden>
+<div class="who"><div class="av" id="ia"></div><h1 id="in"></h1><p id="iv"></p></div>
+<div class="ctl"><button class="ic red" id="rj" aria-label="Rechazar">📵</button><button class="ic grn" id="ac2" aria-label="Contestar">📞</button></div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v,(a,b)=>a==='img'?undefined:b));
+const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+let me=ls('fv_code',null)||gen(),myName=ls('fv_name',''),contacts=ls('fv_ct',[]),hist=ls('fv_h',{});
+let cur=null,call=null,stream=null,inc=null,peer=null,conns={},ringT=null;
+sv('fv_code',me);
+// Configuración: se completará con la URL de Render y la clave pública VAPID.
+const SERVER_URL='https://PENDIENTE-CONFIGURAR-RENDER';
+const VAPID_PUBLIC_KEY='PENDIENTE_CONFIGURAR_VAPID_PUBLIC_KEY';
+const API_READY=/^https:\/\//.test(SERVER_URL)&&!SERVER_URL.includes('PENDIENTE');
+const API_BASE=API_READY?SERVER_URL.replace(/\/$/,''):'';
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+const nameOf=c=>(contacts.find(x=>x.code===c)||{}).name||('Código '+c);
+function toast(t){const e=document.createElement('div');e.id='tt';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2800)}
+function status(ok,txt){$('#dt').className='dot '+(ok===true?'ok':ok===false?'bad':'');$('#sx').textContent=txt}
+
+/* conexión */
+async function notifyUser(code,title,body,type){
+  if(!API_READY)return;
+  try{await fetch(API_BASE+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,title,body,url:'/',data:{type,from:me,name:myName}})});}catch(e){console.warn('No se pudo enviar la notificación',e);}
+}
+function urlBase64ToUint8Array(value){
+  const pad='='.repeat((4-value.length%4)%4),base=(value+pad).replace(/-/g,'+').replace(/_/g,'/');
+  return Uint8Array.from(atob(base),c=>c.charCodeAt(0));
+}
+async function setupPush(){
+  if(!API_READY||!('serviceWorker' in navigator)||!('PushManager' in window)||VAPID_PUBLIC_KEY.includes('PENDIENTE'))return;
+  try{
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')return;
+    const reg=await navigator.serviceWorker.register('./sw.js');
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
+    await fetch(API_BASE+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:me,subscription:sub})});
+  }catch(e){console.warn('Notificaciones no disponibles',e);}
+}
+function start(){
+  const peerOptions={config:{iceServers:ICE}};
+  if(API_READY){const u=new URL(SERVER_URL);Object.assign(peerOptions,{host:u.hostname,port:u.port?Number(u.port):443,path:'/peerjs',secure:true});}
+  peer=new Peer('famivoz-'+me,peerOptions);
+  peer.on('open',()=>{status(true,'Conectado');setupPush()});
+  peer.on('disconnected',()=>{status(false,'Reconectando…');try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){me=gen();sv('fv_code',me);$('#me').textContent=me;start();return}
+    if(e.type==='peer-unavailable')return;
+    status(false,'Sin conexión');
+  });
+  peer.on('connection',c=>c.on('open',()=>setup(c)));
+  peer.on('call',c=>{
+    if(call||inc){c.close();return}
+    inc=c;const code=c.peer.replace('famivoz-','');addContact(code);
+    $('#in').textContent=nameOf(code);$('#ia').textContent=nameOf(code)[0];
+    $('#iv').textContent=(c.metadata&&c.metadata.video)?'Videollamada entrante…':'Llamada entrante…';
+    $('#inc').hidden=false;ring(true);
+    c.on('close',()=>{if(inc===c){inc=null;$('#inc').hidden=true;ring(false)}});
+  });
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&peer.disconnected)try{peer.reconnect()}catch(e){}});
+function setup(c){
+  const code=c.peer.replace('famivoz-','');conns[code]=c;
+  c.on('data',d=>onData(code,d));c.on('close',()=>{if(conns[code]===c)delete conns[code]});
+}
+function getConn(code){return new Promise((ok,no)=>{
+  let c=conns[code];if(c&&c.open)return ok(c);
+  c=peer.connect('famivoz-'+code,{reliable:true});
+  const t=setTimeout(()=>no(),9000);
+  c.on('open',()=>{clearTimeout(t);setup(c);ok(c)});c.on('error',()=>no());
+})}
+
+/* contactos y chat */
+function addContact(code,name){
+  if(code===me||contacts.some(c=>c.code===code))return;
+  contacts.push({code,name:name||('Código '+code),u:0});sv('fv_ct',contacts);drawList();
+}
+function drawList(){
+  const box=$('#cl');box.textContent='';
+  if(!contacts.length){const p=document.createElement('p');p.style.cssText='color:#9aa0d0;padding:6px';p.textContent='Aún no hay nadie. Añade a tu familia abajo.';box.append(p)}
+  contacts.forEach(c=>{
+    const b=document.createElement('button');b.className='glass ct';
+    b.innerHTML='<div class="av"></div><div class="n"><b></b><br><small></small></div>';
+    b.querySelector('.av').textContent=c.name[0].toUpperCase();
+    b.querySelector('b').textContent=c.name;
+    const h=hist[c.code]||[],l=h[h.length-1];
+    b.querySelector('small').textContent=l?(l.text||'📷 Foto'):'Toca para hablar';
+    if(c.u){const s=document.createElement('span');s.className='bd';s.textContent=c.u;b.append(s)}
+    b.onclick=()=>openChat(c.code);box.append(b);
+  });
+}
+function openChat(code){
+  cur=code;const c=contacts.find(x=>x.code===code);if(c){c.u=0;sv('fv_ct',contacts)}
+  $('#ct').textContent=nameOf(code);$('#chat').hidden=false;drawMsgs();
+}
+function drawMsgs(){
+  const box=$('#ms');box.textContent='';
+  (hist[cur]||[]).forEach(m=>{
+    const d=document.createElement('div');d.className='m '+(m.me?'o':'i');
+    if(m.img){const i=document.createElement('img');i.src=m.img;d.append(i)}else d.textContent=m.text||'📷 Foto';
+    box.append(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+function add(code,m){(hist[code]=hist[code]||[]).push(m);if(hist[code].length>200)hist[code].shift();sv('fv_h',hist);if(cur===code&&!$('#chat').hidden)drawMsgs();drawList()}
+function onData(code,d){
+  addContact(code,d.name);
+  if(d.t==='msg')add(code,{me:false,text:d.text});
+  else if(d.t==='img')add(code,{me:false,img:URL.createObjectURL(new Blob([d.data],{type:'image/jpeg'}))});
+  if(cur!==code||$('#chat').hidden){const c=contacts.find(x=>x.code===code);if(c){c.u=(c.u||0)+1;sv('fv_ct',contacts);drawList()}if(navigator.vibrate)navigator.vibrate(200)}
+}
+async function sendMsg(){
+  const t=$('#tx').value.trim();if(!t)return;
+  try{const c=await getConn(cur);c.send({t:'msg',text:t,name:myName});add(cur,{me:true,text:t});notifyUser(cur,'Nuevo mensaje de '+(myName||'tu familia'),t,'message');$('#tx').value=''}
+  catch(e){toast('Ahora no está conectado')}
+}
+function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(r,'image/jpeg',.8)};i.src=URL.createObjectURL(f)})}
+async function sendPhoto(f){
+  if(!f)return;
+  try{const b=await shrink(f),buf=await b.arrayBuffer(),c=await getConn(cur);c.send({t:'img',data:buf,name:myName});add(cur,{me:true,img:URL.createObjectURL(b)});notifyUser(cur,'Nueva foto de '+(myName||'tu familia'),'Te han enviado una foto','photo')}
+  catch(e){toast('No se pudo enviar la foto')}
+}
+
+/* llamadas */
+function ring(on){
+  clearInterval(ringT);if(!on)return;
+  const go=()=>{if(navigator.vibrate)navigator.vibrate([400,200,400]);try{const a=new AudioContext(),o=a.createOscillator();o.frequency.value=660;o.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},350)}catch(e){}};
+  go();ringT=setInterval(go,2000);
+}
+async function media(video){
+  try{return await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false})}
+  catch(e){toast('Permite el micrófono y la cámara');return null}
+}
+function attach(c,code,video){
+  call=c;$('#cn').textContent=nameOf(code);$('#ca').textContent=nameOf(code)[0];
+  $('#lv').hidden=!video;$('#cm').hidden=!video;$('#rv').hidden=!video;$('#ca').hidden=false;
+  if(video)$('#lv').srcObject=stream;
+  $('#call').hidden=false;
+  c.on('stream',s=>{$('#rv').srcObject=s;$('#rv').play().catch(()=>{});$('#cs').textContent='En llamada';if(video)$('#ca').hidden=true});
+  c.on('close',endCall);c.on('error',endCall);
+  setTimeout(()=>{if(call===c&&$('#cs').textContent==='Llamando…'){endCall();toast('No contesta')}},35000);
+}
+async function startCall(video){
+  if(call)return;const code=cur;
+  stream=await media(video);if(!stream)return;
+  $('#cs').textContent='Llamando…';
+  notifyUser(code,video?'Videollamada entrante':'Llamada entrante',(myName||'Tu familia')+' te está llamando',video?'video-call':'call');
+  const c=peer.call('famivoz-'+code,stream,{metadata:{video,name:myName}});
+  attach(c,code,video);
+}
+function endCall(){
+  if(call){try{call.close()}catch(e){}}
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  call=null;stream=null;$('#call').hidden=true;$('#rv').srcObject=null;$('#lv').srcObject=null;
+}
+async function answer(){
+  const c=inc,video=!!(c.metadata&&c.metadata.video),code=c.peer.replace('famivoz-','');
+  ring(false);$('#inc').hidden=true;inc=null;
+  stream=await media(video);if(!stream){c.close();return}
+  c.answer(stream);$('#cs').textContent='Conectando…';attach(c,code,video);
+}
+
+/* botones */
+$('#me').textContent=me;$('#nm').value=myName;
+$('#nm').oninput=e=>{myName=e.target.value.trim();sv('fv_name',myName)};
+$('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(me);toast('Código copiado')};
+$('#ad').onclick=()=>{
+  const n=$('#an').value.trim(),c=$('#ac').value.trim().toUpperCase();
+  if(!n||c.length!==6){toast('Pon el nombre y el código de 6 letras');return}
+  if(c===me){toast('Ese es tu propio código');return}
+  if(contacts.some(x=>x.code===c)){toast('Ya está en la lista');return}
+  addContact(c,n);$('#an').value='';$('#ac').value='';
+};
+$('#bk').onclick=()=>{$('#chat').hidden=true;cur=null;drawList()};
+$('#c1').onclick=()=>startCall(false);$('#c2').onclick=()=>startCall(true);
+$('#sd').onclick=sendMsg;$('#tx').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
+$('#ph').onclick=()=>$('#fl').click();$('#fl').onchange=e=>{sendPhoto(e.target.files[0]);e.target.value=''};
+$('#hg').onclick=endCall;
+$('#mu').onclick=()=>{if(!stream)return;const t=stream.getAudioTracks()[0];t.enabled=!t.enabled;$('#mu').textContent=t.enabled?'🎤':'🔇'};
+$('#cm').onclick=()=>{if(!stream)return;const t=stream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('#cm').textContent=t.enabled?'📷':'🚫'};
+$('#rj').onclick=()=>{if(inc)inc.close();inc=null;ring(false);$('#inc').hidden=true};
+$('#ac2').onclick=answer;
+drawList();start();
+if(!API_READY)status(null,'Servidor pendiente de configurar');
+</script>
+</body>
+</html>

@@ -1,40 +1,3 @@
-Eres mi programador personal. Yo NO sé programar, así que explícame todo en español, muy sencillo, paso a paso, diciéndome exactamente dónde pulsar. Cada archivo me lo das completo, en su propio bloque de código y con su nombre encima, listo para copiar y pegar. No me des trozos ni "..." ni me digas que complete yo nada.
-
-PROYECTO
-Se llama FamiVoz. Es una web instalable en el móvil (PWA) para que mi madre y mis hijas hablen por wifi: mensajes, fotos, llamadas y videollamadas. Mis hijas no tienen tarjeta SIM, solo wifi. Ahora mismo funciona con un servidor público gratuito de PeerJS, y quiero pasar a tener lo mío.
-
-LO QUE QUIERO QUE ME HAGAS
-
-1) Dos repositorios de GitHub:
-   - "famivoz": la web (index.html, manifest.json, sw.js e iconos), publicada con GitHub Pages.
-   - "famivoz-server": el servidor, en Node.js.
-
-2) El servidor (famivoz-server), para subirlo gratis a Render:
-   - Un servidor PeerJS propio (paquete npm "peer") en la ruta /peerjs.
-   - Una ruta POST /subscribe para guardar la suscripción de notificaciones de cada código de usuario.
-   - Una ruta POST /notify para avisar a un código de que le llaman o le han escrito, con web-push y claves VAPID.
-   - CORS permitido solo para mi web de GitHub Pages.
-   - Que se pueda mantener despierto (ruta GET /ping, para usarla con UptimeRobot, porque Render gratis se duerme).
-   - Dime cómo generar las claves VAPID y dónde ponerlas como variables de entorno en Render.
-
-3) Cambios en la web (index.html) para que use mi servidor:
-   - Que el Peer se conecte a mi servidor en vez del público (host, path "/peerjs", secure true).
-   - Un service worker (sw.js) y un manifest.json para que se instale como app y reciba notificaciones aunque esté cerrada.
-   - Al abrir la app: pedir permiso de notificaciones y mandar la suscripción a /subscribe con mi código.
-   - Al llamar o mandar un mensaje: avisar a /notify para que le suene el móvil a la otra persona aunque tenga la app cerrada. Al tocar la notificación se abre la app y aparece la llamada entrante.
-   - Mantener todo lo que ya funciona: lista de familia, chat, fotos, llamada, videollamada, colgar, silenciar.
-
-4) Llamadas que conecten en cualquier wifi: dime cuál es la mejor opción GRATIS de servidor TURN (por ejemplo Metered u otra con plan gratuito), cómo sacar las claves y dónde ponerlas en el código.
-
-5) Al final, una lista numerada de pasos para ponerlo todo en marcha, con lo que tengo que pulsar en GitHub, Render y el móvil. Si algo no se puede hacer gratis o no es posible, dímelo claro.
-
-IMPORTANTE
-- Si no estás seguro de algo, dímelo, no te inventes cosas.
-- Avísame de cualquier limitación (por ejemplo, de iPhone o de Android).
-- Ve por partes: primero el servidor, y cuando te diga "siguiente", pasamos a la web.
-
-Este es el código actual de mi web (index.html). Es la base sobre la que tienes que trabajar:
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -81,7 +44,7 @@ h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
 .m.i{background:rgba(255,255,255,.1);align-self:flex-start;border-bottom-left-radius:5px}
 .m.o{background:linear-gradient(135deg,#22d3ee,#a855f7);color:#0b0c1f;font-weight:600;align-self:flex-end;border-bottom-right-radius:5px}
 .m img{max-width:100%;border-radius:12px;display:block}
-.comp{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+.comp{display:flex;align-items:center;gap:7px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}.comp input:not([type=file]){flex:1;min-width:0;width:auto;padding:11px 12px}
 .ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(70% 45% at 50% 35%,#7c3aed88,transparent 70%),#070816}
 #rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #lv{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:96px;height:130px;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.5);z-index:2;background:#222;transform:scaleX(-1)}
@@ -113,7 +76,7 @@ h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
 <section id="chat" hidden>
 <header><button class="ic" id="bk" aria-label="Volver">←</button><span class="t" id="ct"></span><button class="ic" id="c1" aria-label="Llamar">📞</button><button class="ic" id="c2" aria-label="Videollamada">🎥</button></header>
 <div id="ms"></div>
-<div class="comp"><button class="ic" id="ph" aria-label="Enviar foto">📷</button><input id="tx" placeholder="Escribe un mensaje" autocomplete="off"><button class="ic go" id="sd" aria-label="Enviar">➤</button><input type="file" id="fl" accept="image/*" hidden></div>
+<div class="comp"><button class="ic" id="ph" aria-label="Enviar foto">📷</button><button class="ic" id="vr" aria-label="Grabar nota de voz">🎙️</button><input id="tx" placeholder="Escribe un mensaje" autocomplete="off"><button class="ic go" id="sd" aria-label="Enviar">➤</button><input type="file" id="fl" accept="image/*" hidden></div>
 </section>
 
 <section class="ov" id="call" hidden>
@@ -225,16 +188,19 @@ function drawMsgs(){
   const box=$('#ms');box.textContent='';
   (hist[cur]||[]).forEach(m=>{
     const d=document.createElement('div');d.className='m '+(m.me?'o':'i');
-    if(m.img){const i=document.createElement('img');i.src=m.img;d.append(i)}else d.textContent=m.text||'📷 Foto';
+    if(m.img){const i=document.createElement('img');i.src=m.img;d.append(i)}
+    else if(m.audio){const a=document.createElement('audio');a.controls=true;a.preload='metadata';a.src=m.audio;a.style.maxWidth='100%';d.append(a)}
+    else d.textContent=m.text||'📷 Foto';
     box.append(d);
   });
   box.scrollTop=box.scrollHeight;
 }
-function add(code,m){(hist[code]=hist[code]||[]).push(m);if(hist[code].length>200)hist[code].shift();sv('fv_h',hist);if(cur===code&&!$('#chat').hidden)drawMsgs();drawList()}
+function add(code,m){(hist[code]=hist[code]||[]).push(m);if(hist[code].length>100)hist[code].shift();sv('fv_h',hist);if(cur===code&&!$('#chat').hidden)drawMsgs();drawList()}
 function onData(code,d){
   addContact(code,d.name);
   if(d.t==='msg')add(code,{me:false,text:d.text});
   else if(d.t==='img')add(code,{me:false,img:URL.createObjectURL(new Blob([d.data],{type:'image/jpeg'}))});
+  else if(d.t==='audio'&&typeof d.audio==='string')add(code,{me:false,audio:d.audio});
   if(cur!==code||$('#chat').hidden){const c=contacts.find(x=>x.code===code);if(c){c.u=(c.u||0)+1;sv('fv_ct',contacts);drawList()}if(navigator.vibrate)navigator.vibrate(200)}
 }
 async function sendMsg(){
@@ -247,6 +213,47 @@ async function sendPhoto(f){
   if(!f)return;
   try{const b=await shrink(f),buf=await b.arrayBuffer(),c=await getConn(cur);c.send({t:'img',data:buf,name:myName});add(cur,{me:true,img:URL.createObjectURL(b)});notifyUser(cur,'Nueva foto de '+(myName||'tu familia'),'Te han enviado una foto','photo')}
   catch(e){toast('No se pudo enviar la foto')}
+}
+
+
+/* notas de voz */
+let voiceRecorder=null,voiceStream=null,voiceTimer=null,voiceChunks=[];
+function blobAsDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});}
+async function toggleVoiceRecording(){
+  if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Este navegador no permite grabar audio');return;}
+  try{
+    voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
+    voiceRecorder=new MediaRecorder(voiceStream,{mimeType:mime,audioBitsPerSecond:16000});
+    voiceChunks=[];
+    voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data);};
+    voiceRecorder.onstop=async()=>{
+      clearTimeout(voiceTimer);
+      if(voiceStream)voiceStream.getTracks().forEach(t=>t.stop());
+      voiceStream=null;
+      $('#vr').textContent='🎙️';
+      const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'});
+      voiceRecorder=null;
+      if(!blob.size)return;
+      if(blob.size>90000){toast('La nota es demasiado grande. Graba un audio más corto.');return;}
+      try{
+        const audio=await blobAsDataURL(blob);
+        const c=await getConn(cur);
+        c.send({t:'audio',audio,name:myName});
+        add(cur,{me:true,audio});
+        notifyUser(cur,'Nota de voz de '+(myName||'tu familia'),'Te han enviado un audio','audio');
+      }catch(e){toast('No se pudo enviar la nota de voz');}
+    };
+    voiceRecorder.start(250);
+    $('#vr').textContent='⏹️';
+    toast('Grabando… pulsa ⏹️ para enviar (máximo 15 segundos)');
+    voiceTimer=setTimeout(()=>{if(voiceRecorder&&voiceRecorder.state==='recording')voiceRecorder.stop();},15000);
+  }catch(e){
+    if(voiceStream)voiceStream.getTracks().forEach(t=>t.stop());
+    voiceStream=null;
+    toast('Permite el acceso al micrófono para grabar');
+  }
 }
 
 /* llamadas */
@@ -302,7 +309,7 @@ $('#ad').onclick=()=>{
 $('#bk').onclick=()=>{$('#chat').hidden=true;cur=null;drawList()};
 $('#c1').onclick=()=>startCall(false);$('#c2').onclick=()=>startCall(true);
 $('#sd').onclick=sendMsg;$('#tx').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
-$('#ph').onclick=()=>$('#fl').click();$('#fl').onchange=e=>{sendPhoto(e.target.files[0]);e.target.value=''};
+$('#ph').onclick=()=>$('#fl').click();$('#fl').onchange=e=>{sendPhoto(e.target.files[0]);e.target.value=''};$('#vr').onclick=toggleVoiceRecording;
 $('#hg').onclick=endCall;
 $('#mu').onclick=()=>{if(!stream)return;const t=stream.getAudioTracks()[0];t.enabled=!t.enabled;$('#mu').textContent=t.enabled?'🎤':'🔇'};
 $('#cm').onclick=()=>{if(!stream)return;const t=stream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('#cm').textContent=t.enabled?'📷':'🚫'};

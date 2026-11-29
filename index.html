@@ -90,6 +90,7 @@ h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
 <div class="ctl"><button class="ic red" id="rj" aria-label="Rechazar">📵</button><button class="ic grn" id="ac2" aria-label="Contestar">📞</button></div>
 </section>
 
+<script src="./config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
@@ -99,8 +100,8 @@ let me=ls('fv_code',null)||gen(),myName=ls('fv_name',''),contacts=ls('fv_ct',[])
 let cur=null,call=null,stream=null,inc=null,peer=null,conns={},ringT=null;
 sv('fv_code',me);
 // Configuración: se completará con la URL de Render y la clave pública VAPID.
-const SERVER_URL='https://PENDIENTE-CONFIGURAR-RENDER';
-const VAPID_PUBLIC_KEY='PENDIENTE_CONFIGURAR_VAPID_PUBLIC_KEY';
+const SERVER_URL=window.FAMIVOZ_CONFIG?.serverUrl||'https://PENDIENTE-CONFIGURAR-RENDER';
+const VAPID_PUBLIC_KEY=window.FAMIVOZ_CONFIG?.vapidPublicKey||'PENDIENTE_CONFIGURAR_VAPID_PUBLIC_KEY';
 const API_READY=/^https:\/\//.test(SERVER_URL)&&!SERVER_URL.includes('PENDIENTE');
 const API_BASE=API_READY?SERVER_URL.replace(/\/$/,''):'';
 const SUPABASE_URL='https://dhuitxkevbcaatyhfhkh.supabase.co';

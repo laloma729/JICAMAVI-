@@ -217,7 +217,7 @@ async async function uploadMedia(blob,extension){
   const path=me+'/'+filename;
   const response=await fetch(SUPABASE_URL+'/storage/v1/object/voice-notes/'+path.split('/').map(encodeURIComponent).join('/'),{
     method:'POST',
-    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':blob.type,'x-upsert':'false'},
+    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':(blob.type||'application/octet-stream').split(';')[0],'x-upsert':'false'},
     body:blob
   });
   if(!response.ok)throw new Error('Storage '+response.status);

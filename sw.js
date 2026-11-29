@@ -1,5 +1,5 @@
 const CACHE = 'famivoz-v2';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './config.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

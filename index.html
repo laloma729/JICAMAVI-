@@ -8,6 +8,8 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>FamiVoz</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
@@ -54,13 +56,13 @@ h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
 .ctl .ic{width:62px;height:62px;border-radius:50%;font-size:1.4rem}
 .red{background:#ef4444!important;border-color:#ef4444!important}.grn{background:#22c55e!important;border-color:#22c55e!important}
 #tt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2250;border:1px solid #a855f7;padding:10px 16px;border-radius:99px;z-index:30;font-size:.9rem}
-</style>
+.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:#070816ef}.modalcard{width:min(100%,390px);background:#171936;border:1px solid #ffffff30;border-radius:24px;padding:20px;text-align:center;box-shadow:0 20px 70px #0009}.modalcard h2{margin:0 0 10px;color:#fff;font-size:1.2rem}.modalcard p{color:#b8bdf0;font-size:.9rem;line-height:1.5;margin:8px 0 14px}#qrCanvas{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:18px;padding:14px;width:232px;height:232px;margin:14px auto}#qrCanvas img,#qrCanvas canvas{max-width:100%;height:auto!important}#qr-reader{width:100%;overflow:hidden;border-radius:16px;background:#090a18}.modalactions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.modalactions button{min-width:110px}</style>
 </head>
 <body>
 <header><span class="logo">FamiVoz</span><span id="st"><span class="dot" id="dt"></span><span id="sx">Conectando…</span></span></header>
 <main>
 <div class="glass">
-<div class="mycode"><div style="flex:1"><small>Tu código (dáselo a tu familia)</small><b id="me"></b></div><button class="btn" id="cp">Copiar</button></div>
+<div class="mycode"><div style="flex:1"><small>Tu código (dáselo a tu familia)</small><b id="me"></b></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="cp">Copiar</button><button class="btn" id="showQr">Mi QR</button><button class="btn go" id="shareCode">Compartir</button></div></div>
 <input id="nm" placeholder="Tu nombre" maxlength="20" autocomplete="off">
 </div>
 <h2>Familia</h2>
@@ -68,7 +70,7 @@ h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
 <div class="glass" style="margin-top:6px">
 <b>Añadir persona</b>
 <div class="row"><input id="an" placeholder="Nombre (ej. Mamá)" maxlength="20" autocomplete="off"></div>
-<div class="row"><input id="ac" placeholder="Su código de 6 letras" maxlength="6" autocapitalize="characters" autocomplete="off"><button class="btn go" id="ad">Añadir</button></div>
+<div class="row"><input id="ac" placeholder="Su código de 6 letras" maxlength="6" autocapitalize="characters" autocomplete="off"><button class="btn go" id="ad">Añadir</button></div><div class="row"><button class="btn" id="scanQr" style="width:100%">📷 Escanear código QR de un familiar</button></div>
 </div>
 <p style="font-size:.78rem;color:#9aa0d0;margin:14px 6px;line-height:1.5">Activa las notificaciones para recibir avisos cuando te escriban o llamen. Para contestar una llamada, abre FamiVoz desde el aviso. Todos necesitáis conexión a internet; algunas redes pueden requerir un servidor TURN.</p>
 </main>
@@ -85,6 +87,8 @@ h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
 <div class="ctl"><button class="ic" id="mu" aria-label="Silenciar">🎤</button><button class="ic" id="cm" aria-label="Cámara">📷</button><button class="ic red" id="hg" aria-label="Colgar">📵</button></div>
 </section>
 
+<section class="modal" id="qrShare" hidden><div class="modalcard"><h2>Tu código FamiVoz</h2><p>Tu familiar puede escanear este QR para copiar tu código y añadirte.</p><div id="qrCanvas"></div><b id="qrCodeText" style="letter-spacing:.2em;color:#7ee9ff;font-size:1.4rem"></b><div class="modalactions"><button class="btn" id="qrCopy">Copiar código</button><button class="btn go" id="qrClose">Cerrar</button></div></div></section>
+<section class="modal" id="qrScan" hidden><div class="modalcard"><h2>Escanear QR familiar</h2><p>Apunta la cámara al código QR de la otra persona.</p><div id="qr-reader"></div><div class="modalactions"><button class="btn" id="scanClose">Cancelar</button></div></div></section>
 <section class="ov" id="inc" hidden>
 <div class="who"><div class="av" id="ia"></div><h1 id="in"></h1><p id="iv"></p></div>
 <div class="ctl"><button class="ic red" id="rj" aria-label="Rechazar">📵</button><button class="ic grn" id="ac2" aria-label="Contestar">📞</button></div>
@@ -316,7 +320,37 @@ async function answer(){
 /* botones */
 $('#me').textContent=me;$('#nm').value=myName;
 $('#nm').oninput=e=>{myName=e.target.value.trim();sv('fv_name',myName)};
-$('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(me);toast('Código copiado')};
+$('#cp').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(me).then(()=>toast('Código copiado'));else toast('Tu código es '+me)};
+function showMyQr(){
+  $('#qrCanvas').textContent='';$('#qrCodeText').textContent=me;
+  if(typeof QRCode==='undefined'){toast('No se pudo cargar el generador QR. Comprueba Internet.');return}
+  new QRCode($('#qrCanvas'),{text:me,width:204,height:204,colorDark:'#090a18',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  $('#qrShare').hidden=false;
+}
+$('#showQr').onclick=showMyQr;
+$('#qrClose').onclick=()=>$('#qrShare').hidden=true;
+$('#qrCopy').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(me).then(()=>toast('Código copiado'));else toast('Tu código es '+me)};
+$('#shareCode').onclick=async()=>{
+  const message='¡Conéctate conmigo en FamiVoz! Mi código es: '+me;
+  try{if(navigator.share)await navigator.share({title:'Mi contacto FamiVoz',text:message});else if(navigator.clipboard){await navigator.clipboard.writeText(message);toast('Invitación copiada para compartir')}}catch(e){if(e.name!=='AbortError')toast('No se pudo compartir')}
+};
+let qrScanner=null;
+$('#scanQr').onclick=async()=>{
+  if(typeof Html5Qrcode==='undefined'){toast('No se pudo cargar el lector QR. Comprueba Internet.');return}
+  $('#qrScan').hidden=false;
+  try{
+    qrScanner=new Html5Qrcode('qr-reader');
+    await qrScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},async decoded=>{
+      const code=String(decoded||'').trim().toUpperCase();
+      if(!/^[A-Z2-9]{6}$/.test(code)||code===me){toast('Ese QR no contiene un código FamiVoz válido');return}
+      $('#ac').value=code;
+      if(!$('#an').value.trim())$('#an').value='Familiar';
+      await stopQrScanner();$('#qrScan').hidden=true;toast('Código leído. Pulsa Añadir para guardar el contacto.');
+    },()=>{});
+  }catch(e){await stopQrScanner();$('#qrScan').hidden=true;toast('No se pudo abrir la cámara. Revisa el permiso de cámara.')}
+};
+async function stopQrScanner(){if(qrScanner){try{if(qrScanner.isScanning)await qrScanner.stop();await qrScanner.clear()}catch(e){}qrScanner=null}}
+$('#scanClose').onclick=async()=>{await stopQrScanner();$('#qrScan').hidden=true};
 $('#ad').onclick=()=>{
   const n=$('#an').value.trim(),c=$('#ac').value.trim().toUpperCase();
   if(!n||c.length!==6){toast('Pon el nombre y el código de 6 letras');return}

@@ -1,6 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00eaff"/><stop offset="1" stop-color="#9862ff"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff61d8"/><stop offset="1" stop-color="#ff4c75"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="#10163b"/><rect x="22" y="22" width="468" height="468" rx="96" fill="none" stroke="url(#a)" stroke-width="12"/>
-<path d="M139 171c0-20 16-36 36-36h25c13 0 24 8 29 20l20 48c5 12 2 26-8 35l-23 19c20 39 51 70 90 90l19-23c9-10 23-13 35-8l48 20c12 5 20 16 20 29v25c0 20-16 36-36 36-128 0-232-104-232-232z" fill="url(#a)"/>
-<path d="M340 105c-24-24-62-24-86 0l-14 14-14-14c-24-24-62-24-86 0-24 24-24 62 0 86l100 100 100-100c24-24 24-62 0-86z" fill="url(#b)" stroke="#10163b" stroke-width="10"/>
+<defs>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00f0ff"/><stop offset="1" stop-color="#945cff"/></linearGradient>
+ <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff79d9"/><stop offset="1" stop-color="#ff286f"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="#080e2d"/>
+<rect x="22" y="22" width="468" height="468" rx="96" fill="none" stroke="url(#cyan)" stroke-width="12"/>
+<!-- teléfono -->
+<path d="M92 166c0-23 18-41 41-41h24c14 0 27 9 32 22l20 48c5 13 2 28-9 38l-23 20c22 42 56 76 98 98l20-23c10-11 25-14 38-9l48 20c13 5 22 18 22 32v24c0 23-18 41-41 41-149 0-270-121-270-270z" fill="url(#cyan)"/>
+<!-- micrófono despejado en el centro -->
+<rect x="211" y="112" width="82" height="190" rx="41" fill="url(#cyan)"/>
+<path d="M211 194h25m-25 34h25m35-34h22m-22 34h22" stroke="#101638" stroke-width="12" stroke-linecap="round"/>
+<path d="M187 235v22a65 65 0 0 0 130 0v-22" fill="none" stroke="url(#cyan)" stroke-width="16" stroke-linecap="round"/>
+<path d="M252 322v44m-38 0h76" stroke="url(#cyan)" stroke-width="16" stroke-linecap="round"/>
+<!-- corazón independiente arriba a la derecha -->
+<path d="M401 112c-24-24-63-24-87 0l-14 14-14-14c-24-24-63-24-87 0-24 24-24 63 0 87l101 101 101-101c24-24 24-63 0-87z" fill="url(#pink)" transform="translate(52 8) scale(.72)"/>
+<!-- ondas -->
+<path d="M364 292q28 27 0 54m20-78q52 51 0 102m20-127q76 75 0 150" fill="none" stroke="url(#cyan)" stroke-width="13" stroke-linecap="round"/>
 </svg>

@@ -1,4 +1,4 @@
-const CACHE = 'jicamavi-v2';
+const CACHE = 'jicamavi-v3-icono-microfono';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './config.js'];
 
 self.addEventListener('install', event => {

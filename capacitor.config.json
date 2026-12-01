@@ -1,0 +1,9 @@
+{
+  "appId": "com.jicamavi.familia",
+  "appName": "JICAMAVI",
+  "webDir": "www",
+  "backgroundColor": "#080e2d",
+  "android": {
+    "allowMixedContent": false
+  }
+}

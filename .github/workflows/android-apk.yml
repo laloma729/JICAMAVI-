@@ -1,0 +1,91 @@
+name: Crear APK Android JICAMAVI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "config.js"
+      - "manifest.json"
+      - "icon.svg"
+      - "sw.js"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Construir APK instalable
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar JICAMAVI
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Configurar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Instalar Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Preparar aplicación web y recursos
+        run: |
+          mkdir -p www assets
+          cp index.html config.js manifest.json sw.js icon.svg www/
+          cp icon.svg assets/icon.svg
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Crear proyecto Android
+        run: npx cap add android
+
+      - name: Generar icono y pantalla de inicio JICAMAVI
+        run: npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor "#080e2d" --splashBackgroundColor "#080e2d"
+
+      - name: Sincronizar archivos nativos
+        run: npx cap sync android
+
+      - name: Declarar permisos de cámara y micrófono
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = "    <application"
+          permissions = """    <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-feature android:name="android.hardware.camera" android:required="false" />
+              <uses-feature android:name="android.hardware.microphone" android:required="false" />
+          """
+          if "android.permission.CAMERA" not in s:
+              s = s.replace(marker, permissions + marker, 1)
+          p.write_text(s)
+          PY
+
+      - name: Compilar APK de depuración instalable
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Publicar APK para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: JICAMAVI-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

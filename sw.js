@@ -1,4 +1,4 @@
-const CACHE = 'famivoz-v2';
+const CACHE = 'jicamavi-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './config.js'];
 
 self.addEventListener('install', event => {
@@ -12,7 +12,10 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith('famivoz-') && key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(
+        keys.filter(key => (key.startsWith('jicamavi-') || key.startsWith('famivoz-')) && key !== CACHE)
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -35,37 +38,34 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('push', event => {
-  let payload = {
-    title: 'FamiVoz',
-    body: 'Tienes una nueva notificación',
-    url: '/',
-    data: {}
-  };
+  let payload = { title: 'JICAMAVI', body: 'Tienes una nueva notificación', url: './', data: {} };
   try {
     if (event.data) payload = { ...payload, ...event.data.json() };
-  } catch (_error) {}
-
+  } catch (_) {}
   event.waitUntil(self.registration.showNotification(payload.title, {
     body: payload.body,
     icon: './icon.svg',
     badge: './icon.svg',
-    tag: 'famivoz-' + (payload.data?.type || 'aviso'),
+    tag: 'jicamavi-' + (payload.data?.type || 'aviso'),
     renotify: true,
-    data: { url: payload.url || '/', ...(payload.data || {}) }
+    data: { url: payload.url || './', ...(payload.data || {}) }
   }));
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  const scopeUrl = new URL(self.registration.scope);
+  const raw = event.notification.data?.url || './';
+  let target = raw === '/' ? scopeUrl : new URL(raw, scopeUrl);
+  if (target.origin !== scopeUrl.origin || !target.pathname.startsWith(scopeUrl.pathname)) target = scopeUrl;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
       for (const client of list) {
-        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-          return client.focus().then(() => client.navigate ? client.navigate(target) : client);
+        if (client.url.startsWith(scopeUrl.href) && 'focus' in client) {
+          return client.focus().then(() => client.navigate ? client.navigate(target.href) : client);
         }
       }
-      return self.clients.openWindow(target);
+      return self.clients.openWindow(target.href);
     })
   );
 });

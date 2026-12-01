@@ -1,51 +1,41 @@
-# FamiVoz
+# JICAMAVI — La Familia Siempre Cerca ❤️
 
-Aplicación familiar instalable (PWA) para Android y otros móviles: mensajes, fotos, notas de voz, llamadas de audio y videollamadas por Wi-Fi o datos.
+Aplicación familiar instalable como PWA. Esta rama principal contiene la interfaz renovada que sustituye a la pantalla anterior de FamiVoz.
 
-## Arquitectura
+## Incluye
+- Interfaz nueva JICAMAVI, adaptada a móviles y en español.
+- Familia, amigos, chats, grupos, historial de llamadas y videollamadas.
+- Mensajes directos PeerJS, fotos y notas de voz con Supabase Storage.
+- Código personal de seis caracteres y pantalla para compartir invitaciones.
+- Código QR dinámico que contiene el enlace de invitación y el código personal.
+- Manifiesto PWA, icono oficial con teléfono y corazón y Service Worker actualizado.
+- Publicación automática mediante GitHub Actions y GitHub Pages.
 
-- **Web:** GitHub Pages, repositorio `laloma729/famivoz`.
-- **Señalización de llamadas y mensajes:** PeerJS en el servidor propio de `laloma729/famivoz-server`.
-- **Fotos y notas de voz:** Supabase Storage, bucket `voice-notes`.
-- **Notificaciones push:** Service Worker + servidor FamiVoz + claves VAPID.
-- Los mensajes de texto y la lista de contactos se guardan localmente en cada dispositivo. Las fotos y audios se guardan en Storage.
+## Publicación web
+El workflow `.github/workflows/pages.yml` publica los cambios de `main` en GitHub Pages. La URL prevista es:
 
-## Configuración pendiente tras desplegar Render
+https://laloma729.github.io/famivoz/
 
-Edita `config.js` y sustituye:
+En GitHub, comprueba **Settings → Pages → Build and deployment → GitHub Actions**.
 
-- `serverUrl`: URL HTTPS que Render asigne a `famivoz-server`.
-- `vapidPublicKey`: clave pública VAPID generada para el servidor.
+## Configuración pendiente del servidor
+En `config.js` se conserva la clave pública VAPID existente, pero la URL de Render sigue marcada como pendiente porque no se ha confirmado una URL HTTPS real. Hasta completar `serverUrl`, la app no utilizará el servidor PeerJS/Push propio y no se deben dar por verificadas las llamadas ni las notificaciones Push en producción.
 
-La clave privada VAPID y la clave secreta de Supabase van únicamente en las variables de entorno de Render. Nunca deben ponerse en `config.js` ni en `index.html`.
+La clave privada VAPID y la clave secreta de Supabase solo deben guardarse como variables de entorno en Render. Nunca se deben incluir en este repositorio frontend.
 
-## Publicar la web
+Servidor independiente: https://github.com/laloma729/famivoz-server
 
-1. En GitHub abre **Settings → Pages**.
-2. En **Build and deployment**, elige **GitHub Actions** como Source.
-3. Guarda. Los siguientes cambios en `main` se publican automáticamente mediante `.github/workflows/pages.yml`.
+## Datos y limitaciones conocidas
+- Los mensajes, contactos e historial se conservan localmente en cada dispositivo; no existe sincronización histórica central entre teléfonos.
+- Fotos y notas de voz usan Supabase Storage. Antes de guardar contenido privado, hay que corregir y verificar las políticas de acceso del proyecto Supabase.
+- WebRTC/PeerJS debe probarse con dos móviles y redes distintas. Los permisos de cámara y micrófono requieren HTTPS.
+- La PWA no es todavía un paquete Android AAB firmado para Google Play.
 
-La URL prevista es `https://laloma729.github.io/famivoz/`.
+## Prueba local
+Con Python instalado, desde la carpeta del proyecto:
 
-## Desplegar el servidor
+```bash
+python -m http.server 8080
+```
 
-En Render crea un servicio desde el Blueprint `render.yaml` del repositorio `laloma729/famivoz-server`. Añade los valores secretos que solicite Render:
-
-- `SUPABASE_SECRET_KEY`
-- `VAPID_PUBLIC_KEY`
-- `VAPID_PRIVATE_KEY`
-- `VAPID_SUBJECT`
-
-El servidor necesita también `CORS_ORIGIN=https://laloma729.github.io` y `SUPABASE_URL=https://dhuitxkevbcaatyhfhkh.supabase.co`.
-
-## Notificaciones y llamadas
-
-Las notificaciones push requieren que el usuario permita las notificaciones y que el servidor esté desplegado con las claves VAPID. Las llamadas requieren que los dos dispositivos tengan conexión a Internet y permisos de micrófono/cámara. Algunas redes restrictivas pueden necesitar un servicio TURN fiable.
-
-## Privacidad de archivos
-
-El bucket `voice-notes` existente está configurado como público y permite subidas anónimas. Por tanto, los enlaces directos a fotos y audios pueden abrirse si alguien obtiene el enlace. No subas contenido especialmente sensible hasta endurecer las políticas de Storage.
-
-## Instalación en Android
-
-Abre la web en Chrome, menú ⋮ → **Instalar aplicación** o **Añadir a pantalla de inicio**. Permite notificaciones y micrófono/cámara cuando Android lo solicite.
+Abre http://localhost:8080. No abras el HTML directamente con `file://`.

@@ -3,219 +3,1570 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0c1f">
+<meta name="theme-color" content="#1b1458">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>FamiVoz</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f0ff'/%3E%3Cstop offset='100%25' stop-color='%23a06bff'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff5ce1'/%3E%3Cstop offset='100%25' stop-color='%23ff4d79'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='%230d122e'/%3E%3Crect x='8' y='8' width='104' height='104' rx='22' fill='none' stroke='url(%23g1)' stroke-width='4'/%3E%3Cpath d='M36 42c0-4 4-8 8-8h6c3 0 5 2 6 5l4 11c1 3 0 6-2 8l-5 4c4 8 10 14 18 18l4-5c2-2 5-3 8-2l11 4c3 1 5 3 5 6v6c0 4-4 8-8 8-25 0-45-20-45-45z' fill='url(%23g1)'/%3E%3Cpath d='M78 32c-4-4-10-4-14 0l-2 2-2-2c-4-4-10-4-14 0-4 4-4 10 0 14l16 16 16-16c4-4 4-10 0-14z' fill='url(%23g2)'/%3E%3C/svg%3E">
+<title>JICAMAVI - La Familia Siempre Cerca</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-*{box-sizing:border-box;margin:0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
+:root{
+  --a:#a06bff;
+  --b:#00f0ff;
+  --g:rgba(255,255,255,.11);
+  --gb:rgba(140,235,255,.36);
+  --tx:#f4f6ff;
+  --mu:#b6bde6;
+  --ok:#5cf2b0;
+  --warn:#fbbf24;
+  --bad:#ff6b81;
+}
 html,body{height:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eceeff;background:radial-gradient(120% 60% at 90% -5%,#5b2bd6 0%,transparent 55%),radial-gradient(90% 50% at -10% 100%,#0e7490 0%,transparent 60%),#0b0c1f;display:flex;flex-direction:column}
-button,input{font:inherit;color:inherit}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  color:var(--tx);
+  background:linear-gradient(160deg,#1b1458 0%,#0b2a6e 55%,#0a4a7a 100%);
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+  position:relative;
+}
+button,input{font-family:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px}
-.logo{font-weight:800;font-size:1.4rem;background:linear-gradient(90deg,#22d3ee,#f0abfc,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin-right:6px}
-.dot.ok{background:#34f5b0;box-shadow:0 0 8px #34f5b0}.dot.bad{background:#ef4444}
-#st{font-size:.8rem;color:#b8bdf0}
-main{flex:1;overflow:auto;padding:0 14px 20px}
-.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:14px;backdrop-filter:blur(14px)}
-.mycode{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.mycode b{font-size:1.5rem;letter-spacing:.15em;color:#7ee9ff}
-.mycode small{display:block;color:#b8bdf0;font-size:.75rem}
-.btn{border:0;border-radius:16px;padding:11px 16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
-.go{background:linear-gradient(135deg,#22d3ee,#a855f7);color:#0b0c1f;font-weight:700;border:0}
-input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px 14px;width:100%}
-.row{display:flex;gap:8px;margin-top:8px}
-h2{font-size:1rem;margin:16px 4px 8px;color:#b8bdf0;font-weight:600}
-.ct{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
-.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0b0c1f;background:linear-gradient(135deg,#f0abfc,#22d3ee);flex:none}
-.ct .n{flex:1}.ct small{color:#b8bdf0}
-.bd{background:#22d3ee;color:#0b0c1f;border-radius:99px;padding:2px 9px;font-weight:800;font-size:.8rem}
-#chat{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#0b0c1f}
-#chat header{gap:8px;justify-content:flex-start}
-#chat .t{flex:1;font-weight:700}
-.ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:1.2rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
-#ms{flex:1;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:80%;padding:10px 13px;border-radius:18px;line-height:1.4;word-break:break-word}
-.m.i{background:rgba(255,255,255,.1);align-self:flex-start;border-bottom-left-radius:5px}
-.m.o{background:linear-gradient(135deg,#22d3ee,#a855f7);color:#0b0c1f;font-weight:600;align-self:flex-end;border-bottom-right-radius:5px}
-.m img{max-width:100%;border-radius:12px;display:block}
-.comp{display:flex;align-items:center;gap:7px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}.comp input:not([type=file]){flex:1;min-width:0;width:auto;padding:11px 12px}
-.ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(70% 45% at 50% 35%,#7c3aed88,transparent 70%),#070816}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+body.big main{zoom:1.09}
+
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(64px);opacity:.75}
+.bg i:nth-child(1){width:290px;height:290px;background:var(--a);top:-80px;left:-80px}
+.bg i:nth-child(2){width:270px;height:270px;background:var(--b);bottom:-70px;right:-70px;opacity:.55}
+
+.glass{
+  background:var(--g);
+  border:1px solid var(--gb);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 8px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.26);
+}
+
+.app{
+  position:relative;
+  z-index:2;
+  display:flex;
+  gap:10px;
+  height:100vh;
+  height:100dvh;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));
+  max-width:580px;
+  margin:0 auto;
+}
+
+/* Panel lateral estrecho y moderno */
+nav.sidebar{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  width:54px;
+  flex:none;
+  padding:8px 4px;
+  border-radius:26px;
+  background:linear-gradient(180deg,rgba(16,20,62,.84) 0%,rgba(160,107,255,.26) 52%,rgba(0,240,255,.22) 100%);
+  border:1.5px solid rgba(0,240,255,.55);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 18px rgba(0,240,255,.2),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.nav-top,.nav-bot{display:flex;flex-direction:column;gap:6px;align-items:center}
+nav.sidebar button{
+  position:relative;
+  background:none;
+  border:0;
+  color:var(--mu);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  font-size:9px;
+  font-weight:700;
+  width:44px;
+  height:48px;
+  border-radius:16px;
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+nav.sidebar button span{font-size:18px;line-height:1}
+nav.sidebar button.on{
+  background:linear-gradient(135deg,var(--a),var(--b));
+  color:#fff;
+  box-shadow:0 4px 14px rgba(160,107,255,.65),0 0 12px rgba(0,240,255,.4);
+  transform:scale(1.05);
+}
+nav.sidebar button.add-btn{
+  background:linear-gradient(135deg,rgba(0,240,255,.26),rgba(160,107,255,.34));
+  border:1px solid rgba(0,240,255,.7);
+  color:#fff;
+  height:48px;
+  box-shadow:0 0 12px rgba(0,240,255,.25);
+}
+.nav-badge{
+  position:absolute;
+  top:3px;
+  right:3px;
+  background:var(--ok);
+  color:#0d122e;
+  font-size:9px;
+  font-weight:800;
+  padding:1px 5px;
+  border-radius:99px;
+}
+
+main{flex:1;min-width:0;min-height:0;position:relative}
+.scr{display:none;flex-direction:column;height:100%;min-height:0}
+.scr.on{display:flex}
+
+/* Cabecera */
+header.top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex:none}
+.logo{display:flex;align-items:center;gap:9px;min-width:0}
+.app-icon{
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:#0d122e;
+  border:1.5px solid var(--b);
+  box-shadow:0 0 16px rgba(0,240,255,.4);
+  flex:none;
+}
+.app-icon svg{width:34px;height:34px}
+h1{font-size:20px;line-height:1.1;letter-spacing:-.2px}
+.sub{font-size:11px;color:var(--mu);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.bad{background:var(--bad)}
+.rb{
+  position:relative;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  font-size:17px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--gb);
+  background:var(--g);
+  flex:none;
+}
+.bell-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+
+.scroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding-right:2px;
+  -webkit-overflow-scrolling:touch;
+}
+.scroll::-webkit-scrollbar{width:0}
+
+.welcome{border-radius:22px;padding:12px 14px;flex:none}
+.welcome h2{
+  font-size:19px;
+  margin-bottom:3px;
+  background:linear-gradient(90deg,#fff,var(--b));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.welcome p{color:var(--mu);font-size:12px}
+.quick-name{display:flex;gap:6px;margin-top:8px}
+
+.st-row{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 0}
+.st{font-size:13px;font-weight:700}
+.st-badge{
+  font-size:10px;
+  color:var(--b);
+  background:rgba(0,240,255,.12);
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid rgba(0,240,255,.3);
+}
+
+.fav-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.m{
+  border-radius:20px;
+  padding:9px 10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  text-align:left;
+  position:relative;
+}
+.m:active,.ac:active{transform:scale(.97)}
+.av{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:17px;
+  font-weight:800;
+  background:rgba(255,255,255,.14);
+  position:relative;
+  flex:none;
+}
+.av::after{
+  content:"";
+  position:absolute;
+  right:0;
+  bottom:0;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--ok);
+  border:2px solid #0b2a6e;
+  box-shadow:0 0 8px var(--ok);
+}
+.m.off .av::after{background:#7b819e;box-shadow:none}
+.m.chk .av::after{background:var(--warn);box-shadow:none}
+.m-info{min-width:0;flex:1}
+.m h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m small{display:block;font-size:10.5px;color:var(--ok);line-height:1.2}
+.m.off small{color:var(--mu)}
+.m.chk small{color:var(--warn)}
+.m-badge{
+  position:absolute;
+  top:6px;
+  right:8px;
+  background:var(--ok);
+  color:#0d122e;
+  font-size:10px;
+  font-weight:800;
+  padding:1px 6px;
+  border-radius:99px;
+}
+
+.empty-card{
+  border-radius:18px;
+  padding:11px 13px;
+  font-size:12px;
+  color:var(--mu);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+/* Botones ¿Qué quieres hacer? */
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;padding:4px 0}
+.ac{
+  background:none;
+  border:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  font-size:11px;
+  line-height:1.15;
+  font-weight:600;
+}
+.orb{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:21px;
+  background:linear-gradient(145deg,var(--c1),var(--c2));
+  box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 13px var(--c1),inset 0 2px 0 rgba(255,255,255,.4);
+}
+.ac:nth-child(1){--c1:#2bffc0;--c2:#00b894}
+.ac:nth-child(2){--c1:#4da3ff;--c2:#8a6bff}
+.ac:nth-child(3){--c1:#c77dff;--c2:#ff5ce1}
+.ac:nth-child(4){--c1:#ffc233;--c2:#ff6b6b}
+.ac:nth-child(5){--c1:#ff6bb5;--c2:#d63aff}
+.ac:nth-child(6){--c1:#00f0ff;--c2:#3b9bff}
+
+/* Pantallas secundarias y listas */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex:none}
+.top h2{font-size:18px;flex:1}
+.pill{
+  width:100%;
+  border-radius:999px;
+  padding:10px 14px;
+  font-size:13px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  text-align:left;
+  margin-bottom:6px;
+}
+.gm{display:none;margin:-2px 0 6px;border-radius:20px;overflow:hidden}
+.gm.on{display:block}
+.gm button{display:block;width:100%;background:none;border:0;padding:11px 16px;text-align:left;font-size:13px}
+
+.gc{border-radius:22px;padding:11px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;text-align:left;width:100%}
+.gi{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  background:linear-gradient(145deg,var(--k,#a06bff),#3b9bff);
+  flex:none;
+}
+.gc b,.ct b{font-size:14px;display:block}
+.gc small,.ct small{font-size:11px;color:var(--mu)}
+
+.list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.list::-webkit-scrollbar{width:0}
+.ct{border-radius:20px;padding:10px 12px;display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.av2{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  font-size:16px;
+  background:var(--k,linear-gradient(135deg,#00f0ff,#a06bff));
+  color:#0d122e;
+  flex:none;
+}
+.cx{flex:1;min-width:0}
+.cx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct time{font-size:11px;color:var(--mu);text-align:right;flex:none}
+.mini-acts{display:flex;gap:5px;flex:none}
+.mini-acts .rb{width:34px;height:34px;font-size:15px}
+
+/* Galerías de fotos y audios */
+.photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;overflow-y:auto;flex:1;min-height:0;align-content:start}
+.ph-card{border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.ph-thumb{height:110px;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.25);display:grid;place-items:center}
+.ph-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-card b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-card small{font-size:10.5px;color:var(--mu)}
+.audio-card{border-radius:20px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.audio-card audio{width:100%;height:36px}
+
+/* Formularios, añadir e invitar */
+.info-banner{
+  border-radius:18px;
+  padding:10px 12px;
+  font-size:12px;
+  background:rgba(0,240,255,.12);
+  border:1px solid rgba(0,240,255,.4);
+  line-height:1.35;
+}
+.tab-switch{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  padding:4px;
+  border-radius:999px;
+  background:rgba(0,0,0,.25);
+  border:1px solid var(--gb);
+  flex:none;
+}
+.tab-switch button{border:0;border-radius:999px;padding:9px 8px;font-size:12.5px;font-weight:700;background:none;color:var(--mu)}
+.tab-switch button.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;box-shadow:0 0 12px var(--a)}
+
+.field label{font-size:12px;color:var(--mu);display:block;margin:0 0 4px 6px}
+.inp{
+  width:100%;
+  border-radius:999px;
+  padding:10px 14px;
+  font-size:14px;
+  color:#fff;
+  outline:none;
+  display:flex;
+  align-items:center;
+}
+input.inp::placeholder{color:#9aa3d4}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.seg button{border-radius:999px;padding:10px;font-size:13px;font-weight:700;border:1px solid var(--gb);background:var(--g)}
+.seg button.on{background:linear-gradient(135deg,var(--a),var(--b));border-color:transparent;color:#fff;box-shadow:0 0 14px var(--a)}
+.big2{
+  width:100%;
+  border:0;
+  border-radius:999px;
+  padding:12px;
+  font-size:14px;
+  font-weight:700;
+  background:linear-gradient(135deg,var(--a),var(--b));
+  color:#fff;
+  box-shadow:0 0 18px rgba(160,107,255,.65);
+}
+.big2.out{background:linear-gradient(135deg,#ff5c7a,#d6203f);box-shadow:0 0 16px rgba(255,92,122,.5)}
+.avb{
+  width:62px;
+  height:62px;
+  border-radius:50%;
+  margin:0 auto;
+  display:grid;
+  place-items:center;
+  font-size:26px;
+  font-weight:800;
+  background:linear-gradient(145deg,var(--a),var(--b));
+  box-shadow:0 0 18px var(--a);
+}
+.share-hero{border-radius:22px;padding:13px;text-align:center}
+.share-icon-big{
+  width:64px;
+  height:64px;
+  border-radius:18px;
+  margin:0 auto 8px;
+  display:grid;
+  place-items:center;
+  background:#0d122e;
+  border:2px solid var(--b);
+  box-shadow:0 0 20px rgba(0,240,255,.45);
+}
+.share-icon-big svg{width:50px;height:50px}
+.share-hero h3{font-size:16px;margin-bottom:4px}
+.share-hero p{font-size:11.5px;color:var(--mu);line-height:1.35}
+.link-box{border-radius:16px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.link-box span{color:var(--b);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.sh-opt{
+  border-radius:16px;
+  padding:9px 4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  font-weight:600;
+  border:1px solid var(--gb);
+  background:var(--g);
+}
+.sh-opt span{font-size:21px}
+
+/* Ajustes */
+.sp{border-radius:24px;padding:12px;display:flex;align-items:center;gap:12px}
+.sp .avb{margin:0;width:54px;height:54px;font-size:24px;flex:none}
+.cd{
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:5px;
+  text-align:center;
+  background:linear-gradient(90deg,#fff,var(--b));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  margin:4px 0 8px;
+}
+.mini{display:flex;gap:8px}
+.mini button{flex:1;border-radius:999px;padding:9px 6px;font-size:12px;font-weight:700;border:1px solid var(--gb);background:var(--g)}
+.row{border-radius:999px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}
+.seg.s2{margin:0;width:150px;gap:4px}
+.seg.s2 button{padding:7px;font-size:12px}
+
+/* Chat a pantalla completa */
+#chat{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(160deg,#1b1458 0%,#0b2a6e 55%,#0a4a7a 100%);
+  padding-top:env(safe-area-inset-top,0px);
+}
+#chat header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  background:rgba(13,18,46,.65);
+  border-bottom:1px solid var(--gb);
+}
+#chat .t{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m-msg{max-width:80%;padding:10px 13px;border-radius:18px;line-height:1.4;word-break:break-word;font-size:14px}
+.m-msg.i{background:var(--g);border:1px solid var(--gb);align-self:flex-start;border-bottom-left-radius:5px}
+.m-msg.o{background:linear-gradient(135deg,var(--a),#3b9bff);align-self:flex-end;border-bottom-right-radius:5px}
+.m-msg .sender{display:block;font-size:11px;font-weight:700;color:var(--b);margin-bottom:3px}
+.m-msg img{max-width:100%;max-height:240px;border-radius:12px;display:block}
+.m-msg audio{max-width:225px;display:block}
+.comp{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));
+  background:rgba(13,18,46,.72);
+  border-top:1px solid var(--gb);
+}
+.comp input:not([type=file]){flex:1;min-width:0}
+.sendb{width:44px;height:44px;border-radius:50%;border:0;font-size:18px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 14px rgba(160,107,255,.7);flex:none}
+
+/* Llamadas y modales */
+.ov{
+  position:fixed;
+  inset:0;
+  z-index:30;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  background:radial-gradient(70% 45% at 50% 35%,rgba(160,107,255,.45),transparent 70%),#0b1029;
+}
 #rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#lv{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:96px;height:130px;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.5);z-index:2;background:#222;transform:scaleX(-1)}
+#lv{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:92px;height:126px;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.5);z-index:2;background:#222;transform:scaleX(-1)}
 .who{position:relative;z-index:2;text-align:center;text-shadow:0 2px 12px #000}
-.who .av{width:120px;height:120px;font-size:2.6rem;margin:0 auto 12px}
-.ctl{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;z-index:2}
-.ctl .ic{width:62px;height:62px;border-radius:50%;font-size:1.4rem}
-.red{background:#ef4444!important;border-color:#ef4444!important}.grn{background:#22c55e!important;border-color:#22c55e!important}
-#tt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2250;border:1px solid #a855f7;padding:10px 16px;border-radius:99px;z-index:30;font-size:.9rem}
-.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:#070816ef}.modalcard{width:min(100%,390px);background:#171936;border:1px solid #ffffff30;border-radius:24px;padding:20px;text-align:center;box-shadow:0 20px 70px #0009}.modalcard h2{margin:0 0 10px;color:#fff;font-size:1.2rem}.modalcard p{color:#b8bdf0;font-size:.9rem;line-height:1.5;margin:8px 0 14px}#qrCanvas{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:18px;padding:14px;width:232px;height:232px;margin:14px auto}#qrCanvas img,#qrCanvas canvas{max-width:100%;height:auto!important}#qr-reader{width:100%;overflow:hidden;border-radius:16px;background:#090a18}.modalactions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.modalactions button{min-width:110px}</style>
+.who .avb{width:110px;height:110px;font-size:44px;margin-bottom:10px}
+.ctl{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;z-index:2}
+.ctl .rb{width:58px;height:58px;font-size:22px}
+.red{background:#ef4444!important;border-color:#ef4444!important}
+.grn{background:#22c55e!important;border-color:#22c55e!important}
+
+#picker,#imgModal{
+  position:fixed;
+  inset:0;
+  z-index:28;
+  background:rgba(7,10,28,.82);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.picker-card{width:100%;max-width:420px;border-radius:24px;padding:16px;max-height:75vh;overflow-y:auto}
+#imgModal img{max-width:100%;max-height:82vh;border-radius:16px}
+
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:20px;
+  transform:translateX(-50%);
+  z-index:45;
+  padding:10px 16px;
+  border-radius:999px;
+  font-size:13px;
+  max-width:90%;
+  text-align:center;
+}
+</style>
 </head>
 <body>
-<header><span class="logo">FamiVoz</span><span id="st"><span class="dot" id="dt"></span><span id="sx">Conectando…</span></span></header>
-<main>
-<div class="glass">
-<div class="mycode"><div style="flex:1"><small>Tu código (dáselo a tu familia)</small><b id="me"></b></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="cp">Copiar</button><button class="btn" id="showQr">Mi QR</button><button class="btn go" id="shareCode">Compartir</button></div></div>
-<input id="nm" placeholder="Tu nombre" maxlength="20" autocomplete="off">
-</div>
-<h2>Familia</h2>
-<div id="cl"></div>
-<div class="glass" style="margin-top:6px">
-<b>Añadir persona</b>
-<div class="row"><input id="an" placeholder="Nombre (ej. Mamá)" maxlength="20" autocomplete="off"></div>
-<div class="row"><input id="ac" placeholder="Su código de 6 letras" maxlength="6" autocapitalize="characters" autocomplete="off"><button class="btn go" id="ad">Añadir</button></div><div class="row"><button class="btn" id="scanQr" style="width:100%">📷 Escanear código QR de un familiar</button></div>
-</div>
-<p style="font-size:.78rem;color:#9aa0d0;margin:14px 6px;line-height:1.5">Activa las notificaciones para recibir avisos cuando te escriban o llamen. Para contestar una llamada, abre FamiVoz desde el aviso. Todos necesitáis conexión a internet; algunas redes pueden requerir un servidor TURN.</p>
-</main>
+<div class="bg"><i></i><i></i></div>
 
+<div class="app">
+  <nav class="sidebar" aria-label="Navegación principal">
+    <div class="nav-top">
+      <button class="on" data-go="home" id="n-home"><span>🏠</span>Inicio</button>
+      <button data-go="familia" id="n-familia"><span>👨‍👩‍👧</span>Familia</button>
+      <button data-go="amigos" id="n-amigos"><span>🤝</span>Amigos</button>
+      <button data-go="chats" id="n-chats"><span>💬</span>Chat<em class="nav-badge" id="navChatBadge" hidden>0</em></button>
+    </div>
+    <div class="nav-bot">
+      <button class="add-btn" data-go="add" id="n-add" title="Añadir contactos e invitar"><span>➕</span>Añadir</button>
+      <button data-go="ajustes" id="n-ajustes"><span>⚙️</span>Ajustes</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- INICIO -->
+    <section class="scr on" id="s-home">
+      <header class="top-bar">
+        <div class="logo">
+          <div class="app-icon" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="ig1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#a06bff"/></linearGradient>
+                <linearGradient id="ig2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff5ce1"/><stop offset="100%" stop-color="#ff4d79"/></linearGradient>
+              </defs>
+              <path d="M36 42c0-4 4-8 8-8h6c3 0 5 2 6 5l4 11c1 3 0 6-2 8l-5 4c4 8 10 14 18 18l4-5c2-2 5-3 8-2l11 4c3 1 5 3 5 6v6c0 4-4 8-8 8-25 0-45-20-45-45z" fill="url(#ig1)"/>
+              <path d="M78 32c-4-4-10-4-14 0l-2 2-2-2c-4-4-10-4-14 0-4 4-4 10 0 14l16 16 16-16c4-4 4-10 0-14z" fill="url(#ig2)"/>
+            </svg>
+          </div>
+          <div style="min-width:0">
+            <h1>JICAMAVI</h1>
+            <div class="sub">
+              <span>La Familia Siempre Cerca ♥</span>
+              <span>·</span>
+              <span><span class="dot" id="dt"></span><span id="sx">Conectando…</span></span>
+            </div>
+          </div>
+        </div>
+        <button class="rb" id="btn-notif" aria-label="Notificaciones">🔔<span class="bell-dot" id="bellDot" hidden></span></button>
+      </header>
+
+      <div class="scroll">
+        <section class="welcome glass">
+          <h2 id="hi">¡Hola! 👋</h2>
+          <p>Tu familia y amigos a un toque de distancia ❤️</p>
+          <div class="quick-name" id="quickNameBox" hidden>
+            <input class="inp glass" id="quickName" placeholder="Tu nombre (ej. Juan)" maxlength="20" autocomplete="off">
+            <button class="rb" id="saveQuickName" aria-label="Guardar nombre">✓</button>
+          </div>
+        </section>
+
+        <div class="st-row">
+          <div class="st">Tu familia ❤️</div>
+          <span class="st-badge">★ Más hablados</span>
+        </div>
+        <section id="home-fav-fam"></section>
+
+        <div class="st-row">
+          <div class="st">Tus amigos 🤝</div>
+          <span class="st-badge">★ Mejores amigos</span>
+        </div>
+        <section id="home-fav-ami"></section>
+
+        <div class="st-row" style="margin-top:4px">
+          <div class="st">¿Qué quieres hacer?</div>
+        </div>
+        <section class="actions">
+          <button class="ac" data-go="hist-llamadas"><div class="orb">📞</div>Llamar</button>
+          <button class="ac" data-go="hist-video"><div class="orb">📹</div>Videollamada</button>
+          <button class="ac" data-go="gal-fotos"><div class="orb">🖼️</div>Fotos</button>
+          <button class="ac" data-go="chats"><div class="orb">💬</div>Mensajes</button>
+          <button class="ac" data-go="gal-audios"><div class="orb">🎙️</div>Notas de voz</button>
+          <button class="ac" id="btn-home-group"><div class="orb">👨‍👩‍👧‍👦</div>Grupo</button>
+        </section>
+      </div>
+    </section>
+
+    <!-- HISTORIAL DE LLAMADAS REALES -->
+    <section class="scr" id="s-hist-llamadas">
+      <div class="top">
+        <button class="rb" data-go="home" aria-label="Volver">←</button>
+        <h2>Historial de llamadas</h2>
+        <button class="rb" id="btn-new-call" aria-label="Nueva llamada">📞</button>
+      </div>
+      <div class="sub" style="margin:0 4px 8px">Toca un contacto para volver a llamarlo o pulsa 📞 arriba</div>
+      <div class="list" id="l-hcall"></div>
+    </section>
+
+    <!-- HISTORIAL DE VIDEOLLAMADAS REALES -->
+    <section class="scr" id="s-hist-video">
+      <div class="top">
+        <button class="rb" data-go="home" aria-label="Volver">←</button>
+        <h2>Historial de videollamadas</h2>
+        <button class="rb" id="btn-new-video" aria-label="Nueva videollamada">📹</button>
+      </div>
+      <div class="sub" style="margin:0 4px 8px">Toca para iniciar videollamada o pulsa 📹 arriba</div>
+      <div class="list" id="l-hvid"></div>
+    </section>
+
+    <!-- GALERÍA REAL DE FOTOS -->
+    <section class="scr" id="s-gal-fotos">
+      <div class="top">
+        <button class="rb" data-go="home" aria-label="Volver">←</button>
+        <h2>Fotos de JICAMAVI</h2>
+      </div>
+      <div class="sub" style="margin:0 4px 8px">Todas las fotos reales enviadas y recibidas</div>
+      <div class="photo-grid" id="l-gfotos"></div>
+    </section>
+
+    <!-- GALERÍA REAL DE NOTAS DE VOZ -->
+    <section class="scr" id="s-gal-audios">
+      <div class="top">
+        <button class="rb" data-go="home" aria-label="Volver">←</button>
+        <h2>Notas de voz</h2>
+      </div>
+      <div class="sub" style="margin:0 4px 8px">Todos los audios reales enviados y recibidos</div>
+      <div class="list" id="l-gaudios"></div>
+    </section>
+
+    <!-- FAMILIA -->
+    <section class="scr" id="s-familia">
+      <div class="top">
+        <h2>Mi Familia ❤️</h2>
+        <button class="rb" data-go="add" aria-label="Añadir o invitar">➕</button>
+      </div>
+      <button class="gc glass" id="gc-fam" style="margin-bottom:8px">
+        <div class="gi" style="--k:#c77dff">👨‍👩‍👧‍👦</div>
+        <div><b>Chat grupal de Familia</b><small id="gc-fam-sub">Toca para escribir a tu familia conectada</small></div>
+      </button>
+      <div class="st" style="margin:2px 2px 6px">Miembros registrados</div>
+      <div class="list" id="l-fam"></div>
+    </section>
+
+    <!-- AMIGOS -->
+    <section class="scr" id="s-amigos">
+      <div class="top">
+        <h2>Mis Amigos 🤝</h2>
+        <button class="rb" id="btn-add-friend" aria-label="Añadir amigo">➕</button>
+      </div>
+      <button class="gc glass" id="gc-ami" style="margin-bottom:8px">
+        <div class="gi" style="--k:#2bffc0">🎉</div>
+        <div><b>Chat grupal de Amigos</b><small id="gc-ami-sub">Toca para escribir a tus amigos conectados</small></div>
+      </button>
+      <div class="st" style="margin:2px 2px 6px">Lista de amigos</div>
+      <div class="list" id="l-ami"></div>
+    </section>
+
+    <!-- CHATS -->
+    <section class="scr" id="s-chats">
+      <div class="top">
+        <h2>Mensajes</h2>
+        <button class="rb" data-go="add" aria-label="Añadir o invitar">➕</button>
+      </div>
+      <button class="pill glass" id="btn-filter-pill"><span id="plabel">Filtro: Todos los chats</span><span>⌄</span></button>
+      <div class="gm glass" id="gm">
+        <button data-filter="all">Todos los chats</button>
+        <button data-filter="f">Solo Familia</button>
+        <button data-filter="a">Solo Amigos</button>
+      </div>
+      <div class="list" id="l-chats"></div>
+    </section>
+
+    <!-- AÑADIR E INVITAR -->
+    <section class="scr" id="s-add">
+      <div class="top">
+        <button class="rb" id="btn-add-back" aria-label="Volver">←</button>
+        <h2>Añadir e invitar</h2>
+      </div>
+      <div class="info-banner" style="margin-bottom:8px">
+        <b>ℹ️ ¿Para qué sirve el botón +?</b><br>
+        Sirve para <b>añadir contactos</b> (Familia o Amigos) con su código de 6 letras, o para <b>invitar a nuevos usuarios</b> compartiendo el icono de JICAMAVI y su enlace.
+      </div>
+      <div class="tab-switch" style="margin-bottom:8px">
+        <button class="on" id="tab-c">👤 Añadir contacto</button>
+        <button id="tab-i">📲 Invitar usuarios</button>
+      </div>
+
+      <div id="pane-c" class="scroll">
+        <div class="avb" id="avb">?</div>
+        <div class="field"><label>Nombre del contacto</label><input class="inp glass" id="an" placeholder="Escribe su nombre" maxlength="20" autocomplete="off"></div>
+        <div class="field"><label>Su código de 6 letras</label><input class="inp glass" id="ac" maxlength="6" placeholder="A3B7K9" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px"></div>
+        <div class="st" style="text-align:center;margin-top:4px">¿A qué grupo lo añades?</div>
+        <div class="seg">
+          <button class="on" id="sf">✔ FAMILIA</button>
+          <button id="sa">AMIGOS</button>
+        </div>
+        <button class="big2" id="btn-save-contact" style="margin-top:6px">Guardar en mis contactos</button>
+      </div>
+
+      <div id="pane-i" class="scroll" style="display:none">
+        <div class="share-hero glass">
+          <div class="share-icon-big">
+            <svg viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="sg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#a06bff"/></linearGradient>
+                <linearGradient id="sg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff5ce1"/><stop offset="100%" stop-color="#ff4d79"/></linearGradient>
+              </defs>
+              <path d="M36 42c0-4 4-8 8-8h6c3 0 5 2 6 5l4 11c1 3 0 6-2 8l-5 4c4 8 10 14 18 18l4-5c2-2 5-3 8-2l11 4c3 1 5 3 5 6v6c0 4-4 8-8 8-25 0-45-20-45-45z" fill="url(#sg1)"/>
+              <path d="M78 32c-4-4-10-4-14 0l-2 2-2-2c-4-4-10-4-14 0-4 4-4 10 0 14l16 16 16-16c4-4 4-10 0-14z" fill="url(#sg2)"/>
+            </svg>
+          </div>
+          <h3>Invitar a JICAMAVI</h3>
+          <p>Se compartirá el <b>icono oficial de JICAMAVI</b> (cuando tu móvil admita archivos) y el <b>enlace real de invitación</b> con tu código personal.</p>
+        </div>
+        <div class="link-box glass">
+          <span id="lnk-dl"></span>
+          <button class="rb" style="width:32px;height:32px;font-size:14px" id="btn-copy-lnk" title="Copiar enlace">📋</button>
+        </div>
+        <div class="glass" style="margin:8px 0;padding:14px;border-radius:20px;text-align:center">
+          <b style="display:block;margin-bottom:8px">📷 Escanea para unirte a JICAMAVI</b>
+          <div id="invite-qr" role="img" aria-label="Código QR de invitación" style="display:inline-grid;place-items:center;min-width:196px;min-height:196px;padding:8px;background:#fff;border-radius:14px"></div>
+          <small style="display:block;color:var(--mu);margin-top:8px">El QR contiene tu enlace de invitación y tu código personal.</small>
+        </div>
+        <div class="st" style="margin:2px">Compartir por:</div>
+        <div class="share-grid">
+          <button class="sh-opt" data-via="Email"><span>📧</span>Email</button>
+          <button class="sh-opt" data-via="WhatsApp"><span>💬</span>WhatsApp</button>
+          <button class="sh-opt" data-via="Telegram"><span>✈️</span>Telegram</button>
+          <button class="sh-opt" data-via="Bluetooth"><span>🔵</span>Bluetooth</button>
+          <button class="sh-opt" data-via="Quick Share"><span>⚡</span>Quick Share</button>
+          <button class="sh-opt" data-via="JICAMAVI"><span>📲</span>JICAMAVI</button>
+        </div>
+        <button class="big2" id="btn-native-share">📤 Compartir icono + enlace real</button>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="scr" id="s-ajustes">
+      <div class="top"><h2>Ajustes</h2></div>
+      <div class="list">
+        <div class="sp glass">
+          <div class="avb" id="pav">?</div>
+          <input class="inp glass" id="pn" placeholder="Tu nombre (ej. Juan)" maxlength="20" autocomplete="off">
+        </div>
+        <div class="glass" style="border-radius:22px;padding:12px 14px">
+          <div class="sub" style="justify-content:center">Mi código personal</div>
+          <div class="cd" id="cd"></div>
+          <div class="mini">
+            <button id="btn-copy-code">📋 Copiar código</button>
+            <button id="btn-invite-from-cfg">📲 Invitar a la app</button>
+          </div>
+        </div>
+        <div class="row glass">
+          <span>🔔 Notificaciones Push</span>
+          <button class="rb" style="width:auto;padding:0 12px;border-radius:999px;font-size:12px" id="btn-push-cfg">Activar</button>
+        </div>
+        <p class="sub" id="notifStatus" style="padding:0 8px"></p>
+        <div class="row glass">
+          <span>🌐 Red PeerJS</span>
+          <button class="rb" style="width:auto;padding:0 12px;border-radius:999px;font-size:12px" id="btn-reconnect">Reconectar</button>
+        </div>
+        <div class="row glass">
+          <span>🔤 Letra</span>
+          <div class="seg s2"><button class="on" id="f0">Normal</button><button id="f1">Grande</button></div>
+        </div>
+        <button class="big2 out" id="btn-clear-hist" style="margin-top:4px">Borrar historial local</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- SELECTOR DE CONTACTO -->
+<section id="picker" hidden>
+  <div class="picker-card glass">
+    <div class="top" style="margin-bottom:10px">
+      <h2 id="pickerTitle">Elige un contacto</h2>
+      <button class="rb" id="pickerClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="pickerList" class="list" style="max-height:52vh"></div>
+  </div>
+</section>
+
+<!-- VISOR DE FOTO -->
+<section id="imgModal" hidden>
+  <img id="imgModalSrc" alt="Foto ampliada">
+</section>
+
+<!-- CHAT INDIVIDUAL / GRUPAL -->
 <section id="chat" hidden>
-<header><button class="ic" id="bk" aria-label="Volver">←</button><span class="t" id="ct"></span><button class="ic" id="c1" aria-label="Llamar">📞</button><button class="ic" id="c2" aria-label="Videollamada">🎥</button></header>
-<div id="ms"></div>
-<div class="comp"><button class="ic" id="ph" aria-label="Enviar foto">📷</button><button class="ic" id="vr" aria-label="Grabar nota de voz">🎙️</button><input id="tx" placeholder="Escribe un mensaje" autocomplete="off"><button class="ic go" id="sd" aria-label="Enviar">➤</button><input type="file" id="fl" accept="image/*" hidden></div>
+  <header>
+    <button class="rb" id="bk" aria-label="Volver">←</button>
+    <span class="t" id="ct"></span>
+    <button class="rb" id="c1" aria-label="Llamar">📞</button>
+    <button class="rb" id="c2" aria-label="Videollamada">🎥</button>
+  </header>
+  <div id="ms"></div>
+  <div class="comp">
+    <button class="rb" id="ph" aria-label="Enviar foto">📷</button>
+    <button class="rb" id="vr" aria-label="Grabar nota de voz">🎙️</button>
+    <input class="inp glass" id="tx" placeholder="Escribe un mensaje" autocomplete="off">
+    <button class="sendb" id="sd" aria-label="Enviar">➤</button>
+    <input type="file" id="fl" accept="image/*" hidden>
+  </div>
 </section>
 
+<!-- LLAMADA ACTIVA -->
 <section class="ov" id="call" hidden>
-<video id="rv" playsinline autoplay></video><video id="lv" playsinline autoplay muted></video>
-<div class="who"><div class="av" id="ca"></div><h1 id="cn"></h1><p id="cs"></p></div>
-<div class="ctl"><button class="ic" id="mu" aria-label="Silenciar">🎤</button><button class="ic" id="cm" aria-label="Cámara">📷</button><button class="ic red" id="hg" aria-label="Colgar">📵</button></div>
+  <video id="rv" playsinline autoplay></video>
+  <video id="lv" playsinline autoplay muted></video>
+  <audio id="ra" playsinline autoplay></audio>
+  <div class="who">
+    <div class="avb" id="ca"></div>
+    <h1 id="cn"></h1>
+    <p id="cs" style="color:var(--ok);margin-top:4px"></p>
+  </div>
+  <div class="ctl">
+    <button class="rb" id="mu" aria-label="Silenciar">🎤</button>
+    <button class="rb" id="cm" aria-label="Cámara">📷</button>
+    <button class="rb red" id="hg" aria-label="Colgar">📵</button>
+  </div>
 </section>
 
-<section class="modal" id="qrShare" hidden><div class="modalcard"><h2>Tu código FamiVoz</h2><p>Tu familiar puede escanear este QR para copiar tu código y añadirte.</p><div id="qrCanvas"></div><b id="qrCodeText" style="letter-spacing:.2em;color:#7ee9ff;font-size:1.4rem"></b><div class="modalactions"><button class="btn" id="qrCopy">Copiar código</button><button class="btn go" id="qrClose">Cerrar</button></div></div></section>
-<section class="modal" id="qrScan" hidden><div class="modalcard"><h2>Escanear QR familiar</h2><p>Apunta la cámara al código QR de la otra persona.</p><div id="qr-reader"></div><div class="modalactions"><button class="btn" id="scanClose">Cancelar</button></div></div></section>
+<!-- LLAMADA ENTRANTE -->
 <section class="ov" id="inc" hidden>
-<div class="who"><div class="av" id="ia"></div><h1 id="in"></h1><p id="iv"></p></div>
-<div class="ctl"><button class="ic red" id="rj" aria-label="Rechazar">📵</button><button class="ic grn" id="ac2" aria-label="Contestar">📞</button></div>
+  <div class="who">
+    <div class="avb" id="ia"></div>
+    <h1 id="in"></h1>
+    <p id="iv" style="color:var(--b);margin-top:4px"></p>
+  </div>
+  <div class="ctl">
+    <button class="rb red" id="rj" aria-label="Rechazar">📵</button>
+    <button class="rb grn" id="ac2" aria-label="Contestar">📞</button>
+  </div>
 </section>
 
 <script src="./config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
-let me=ls('fv_code',null)||gen(),myName=ls('fv_name',''),contacts=ls('fv_ct',[]),hist=ls('fv_h',{});
-let cur=null,call=null,stream=null,inc=null,peer=null,conns={},ringT=null;
+
+const GROUP_FAM='__FAMILY_GROUP__';
+const GROUP_AMI='__FRIENDS_GROUP__';
+
+// Claves originales conservadas intactas: fv_code, fv_name, fv_ct, fv_h
+let me=ls('fv_code',null)||gen();
+let myName=ls('fv_name','')||'';
+let contacts=ls('fv_ct',[]).map(c=>({code:c.code,name:c.name||('Código '+c.code),u:c.u||0,g:c.g==='a'?'a':'f',fav:!!c.fav}));
+let hist=ls('fv_h',{});
+let groupUnread=ls('fv_gu',{f:0,a:0});
+let callLog=ls('fv_calls',[]);
 sv('fv_code',me);
-// Configuración: se completará con la URL de Render y la clave pública VAPID.
+
+let cur=null,call=null,stream=null,inc=null,peer=null,conns={},ringT=null,callTimeout=null;
+let callMeta=null,callStartMs=0;
+let presence={};
+let filterG='all',addGroup='f',prevScreen='home',pendingPhotoTarget=null,clearArmed=false;
+
+// Configuración heredada (config.js + Supabase Storage + ICE)
 const SERVER_URL=window.FAMIVOZ_CONFIG?.serverUrl||'https://PENDIENTE-CONFIGURAR-RENDER';
 const VAPID_PUBLIC_KEY=window.FAMIVOZ_CONFIG?.vapidPublicKey||'PENDIENTE_CONFIGURAR_VAPID_PUBLIC_KEY';
 const API_READY=/^https:\/\//.test(SERVER_URL)&&!SERVER_URL.includes('PENDIENTE');
 const API_BASE=API_READY?SERVER_URL.replace(/\/$/,''):'';
 const SUPABASE_URL='https://dhuitxkevbcaatyhfhkh.supabase.co';
 const SUPABASE_KEY='sb_publishable_VENK6Aw7e1F9Dog2m4tSxg_oz5KC74m';
-const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
-const nameOf=c=>(contacts.find(x=>x.code===c)||{}).name||('Código '+c);
-function toast(t){const e=document.createElement('div');e.id='tt';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2800)}
-function status(ok,txt){$('#dt').className='dot '+(ok===true?'ok':ok===false?'bad':'');$('#sx').textContent=txt}
+const ICE=[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}
+];
 
-/* conexión */
+function nameOf(c){
+  if(c===GROUP_FAM)return 'Grupo Familiar';
+  if(c===GROUP_AMI)return 'Grupo de Amigos';
+  return (contacts.find(x=>x.code===c)||{}).name||('Código '+c);
+}
+function isGroupId(id){return id===GROUP_FAM||id===GROUP_AMI}
+function avatarFor(name,g){
+  const n=(name||'').toLowerCase();
+  if(n.includes('mam'))return '👩';
+  if(n.includes('pap'))return '👨';
+  if(n.includes('abuel')&&n.includes('a'))return '👵';
+  if(n.includes('abuel'))return '👴';
+  if(g==='a')return (name||'🤝').trim()[0]?.toUpperCase()||'🤝';
+  return (name||'👤').trim()[0]?.toUpperCase()||'👤';
+}
+function toast(t){
+  const old=$('#toast');if(old)old.remove();
+  const e=document.createElement('div');e.id='toast';e.className='glass';e.textContent=t;
+  document.body.append(e);
+  setTimeout(()=>{if(e.isConnected)e.remove()},2800);
+}
+function status(ok,txt){
+  $('#dt').className='dot '+(ok===true?'ok':ok===false?'bad':'');
+  $('#sx').textContent=txt;
+}
+function fmtTime(ts){
+  if(!ts)return '';
+  try{return new Date(ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}
+}
+function fmtDateTime(ts){
+  if(!ts)return '';
+  try{return new Date(ts).toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}
+}
+function fmtDur(sec){
+  const s=Math.max(0,Math.round(sec||0));
+  const m=Math.floor(s/60),r=s%60;
+  return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;
+}
+
+/* ---------- NAVEGACIÓN ---------- */
+function go(id){
+  document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on'));
+  const el=$('#s-'+id);
+  if(el)el.classList.add('on');
+  document.querySelectorAll('nav.sidebar button').forEach(b=>b.classList.remove('on'));
+  const nb=$('#n-'+id);
+  if(nb)nb.classList.add('on');
+  if(id==='home'||id==='familia'||id==='amigos')probeAllContacts(false);
+  if(['home','familia','amigos','chats','ajustes'].includes(id))prevScreen=id;
+  renderAll();
+}
+
+function presenceInfo(code){
+  if(conns[code]&&conns[code].open)return {cls:'',text:'● Disponible'};
+  const p=presence[code];
+  if(p==='online')return {cls:'',text:'● Disponible'};
+  if(p==='checking')return {cls:'chk',text:'● Comprobando…'};
+  return {cls:'off',text:'● Desconectado'};
+}
+
+function topContactsForGroup(g){
+  return contacts
+    .filter(c=>c.g===g)
+    .sort((a,b)=>{
+      if(a.fav!==b.fav)return a.fav?-1:1;
+      return (hist[b.code]?.length||0)-(hist[a.code]?.length||0);
+    })
+    .slice(0,2);
+}
+
+function renderFavGrid(containerId,g,emptyText){
+  const box=$(containerId);
+  box.textContent='';
+  const list=topContactsForGroup(g);
+  if(!list.length){
+    const card=document.createElement('div');
+    card.className='empty-card glass';
+    const sp=document.createElement('span');sp.textContent=emptyText;
+    const btn=document.createElement('button');btn.className='rb';btn.textContent='➕';
+    btn.onclick=()=>{selAddGroup(g);go('add')};
+    card.append(sp,btn);
+    box.append(card);
+    return;
+  }
+  const grid=document.createElement('div');  grid.className='fav-grid';
+  list.forEach(c=>{
+    const st=presenceInfo(c.code);
+    const btn=document.createElement('button');
+    btn.className='m glass'+(st.cls?' '+st.cls:'');
+    const av=document.createElement('div');av.className='av';av.textContent=avatarFor(c.name,c.g);
+    const info=document.createElement('div');info.className='m-info';
+    const h3=document.createElement('h3');h3.textContent=c.name;
+    const sm=document.createElement('small');sm.textContent=st.text;
+    info.append(h3,sm);
+    btn.append(av,info);
+    if(c.u){
+      const bd=document.createElement('span');bd.className='m-badge';bd.textContent=c.u;
+      btn.append(bd);
+    }
+    btn.onclick=()=>openChat(c.code);
+    grid.append(btn);
+  });
+  box.append(grid);
+}
+
+function renderContactList(containerId,g){
+  const box=$(containerId);
+  box.textContent='';
+  const list=contacts.filter(c=>c.g===g);
+  if(!list.length){
+    const p=document.createElement('p');
+    p.style.cssText='color:var(--mu);padding:8px 4px;font-size:13px';
+    p.textContent=g==='f'
+      ?'Aún no tienes familiares añadidos. Pulsa + para añadir su código de 6 letras.'
+      :'Aún no tienes amigos añadidos. Pulsa + para añadir su código de 6 letras.';
+    box.append(p);
+    return;
+  }
+  list.forEach(c=>{
+    const st=presenceInfo(c.code);
+    const row=document.createElement('div');row.className='ct glass';
+    const av=document.createElement('div');av.className='av2';av.textContent=c.name[0].toUpperCase();
+    const cx=document.createElement('div');cx.className='cx';
+    const b=document.createElement('b');b.textContent=c.name+(c.fav?' ★':'');
+    const sm=document.createElement('small');sm.textContent=st.text+' · '+c.code;
+    cx.append(b,sm);
+
+    const acts=document.createElement('div');acts.className='mini-acts';
+    const bFav=document.createElement('button');bFav.className='rb';bFav.textContent=c.fav?'★':'☆';bFav.title='Destacar en Inicio';
+    bFav.onclick=e=>{e.stopPropagation();c.fav=!c.fav;sv('fv_ct',contacts);renderAll()};
+    const bCall=document.createElement('button');bCall.className='rb';bCall.textContent='📞';bCall.title='Llamar';
+    bCall.onclick=e=>{e.stopPropagation();startCall(false,c.code)};
+    const bVid=document.createElement('button');bVid.className='rb';bVid.textContent='📹';bVid.title='Videollamada';
+    bVid.onclick=e=>{e.stopPropagation();startCall(true,c.code)};
+    const bSwap=document.createElement('button');bSwap.className='rb';bSwap.textContent='⇄';bSwap.title='Mover entre Familia y Amigos';
+    bSwap.onclick=e=>{e.stopPropagation();c.g=(c.g==='f'?'a':'f');sv('fv_ct',contacts);renderAll();toast(c.name+' movido a '+(c.g==='f'?'Familia':'Amigos'))};
+    const bDel=document.createElement('button');bDel.className='rb';bDel.textContent='🗑️';bDel.title='Eliminar';
+    bDel.onclick=e=>{e.stopPropagation();removeContact(c.code)};
+    acts.append(bFav,bCall,bVid,bSwap,bDel);
+
+    row.onclick=()=>openChat(c.code);
+    row.append(av,cx,acts);
+    box.append(row);
+  });
+}
+
+function previewText(code){
+  const h=hist[code]||[],l=h[h.length-1];
+  if(!l)return isGroupId(code)?'Toca para escribir al grupo':'Toca para hablar';
+  if(l.audio)return '🎙️ Nota de voz';
+  if(l.img)return '📷 Foto';
+  return l.text||'Mensaje';
+}
+
+function renderChats(){
+  const box=$('#l-chats');
+  box.textContent='';
+  $('#plabel').textContent='Filtro: '+(filterG==='all'?'Todos los chats':filterG==='f'?'Solo Familia':'Solo Amigos');
+
+  const addGroupRow=(gid,title,ico,unread)=>{
+    const btn=document.createElement('button');btn.className='ct glass';
+    const av=document.createElement('div');av.className='av2';av.textContent=ico;
+    const cx=document.createElement('div');cx.className='cx';
+    const b=document.createElement('b');b.textContent=title;
+    const sm=document.createElement('small');sm.textContent=previewText(gid);
+    cx.append(b,sm);
+    btn.append(av,cx);
+    if(unread){
+      const tm=document.createElement('time');tm.textContent='● '+unread;tm.style.color='var(--ok)';
+      btn.append(tm);
+    }
+    btn.onclick=()=>openChat(gid);
+    box.append(btn);
+  };
+
+  if(filterG==='all'||filterG==='f')addGroupRow(GROUP_FAM,'Grupo Familiar','👨‍👩‍👧‍👦',groupUnread.f||0);
+  if(filterG==='all'||filterG==='a')addGroupRow(GROUP_AMI,'Grupo de Amigos','🎉',groupUnread.a||0);
+
+  contacts
+    .filter(c=>filterG==='all'||c.g===filterG)
+    .forEach(c=>{
+      const btn=document.createElement('button');btn.className='ct glass';
+      const av=document.createElement('div');av.className='av2';av.textContent=c.name[0].toUpperCase();
+      const cx=document.createElement('div');cx.className='cx';
+      const b=document.createElement('b');b.textContent=c.name+' · '+(c.g==='a'?'Amigos':'Familia');
+      const sm=document.createElement('small');sm.textContent=previewText(c.code);
+      cx.append(b,sm);
+      const h=hist[c.code]||[],last=h[h.length-1];
+      const tm=document.createElement('time');
+      tm.textContent=c.u?('● '+c.u):fmtTime(last?.ts);
+      if(c.u)tm.style.color='var(--ok)';
+      btn.append(av,cx,tm);
+      btn.onclick=()=>openChat(c.code);
+      box.append(btn);
+    });
+}
+
+function renderCallHistory(containerId,video){
+  const box=$(containerId);
+  box.textContent='';
+  const items=callLog.filter(x=>!!x.video===!!video);
+  if(!items.length){
+    const p=document.createElement('p');
+    p.style.cssText='color:var(--mu);padding:12px 6px;font-size:13px';
+    p.textContent=video
+      ?'Aún no hay videollamadas registradas. Pulsa 📹 arriba para hacer una.'
+      :'Aún no hay llamadas registradas. Pulsa 📞 arriba para llamar.';
+    box.append(p);
+    return;
+  }
+  items.forEach(it=>{
+    const row=document.createElement('button');row.className='ct glass';
+    const av=document.createElement('div');av.className='av2';av.textContent=(nameOf(it.code)[0]||'?').toUpperCase();
+    const cx=document.createElement('div');cx.className='cx';
+    const b=document.createElement('b');b.textContent=nameOf(it.code);
+    const kind=it.dir==='missed'?'❌ Perdida':(it.dir==='in'?'📲 Entrante':'📞 Saliente');
+    const sm=document.createElement('small');sm.textContent=kind+(it.dur?(' · '+fmtDur(it.dur)):'');
+    cx.append(b,sm);
+    const tm=document.createElement('time');tm.textContent=fmtDateTime(it.ts);
+    row.append(av,cx,tm);
+    row.onclick=()=>startCall(video,it.code);
+    box.append(row);
+  });
+}
+
+function collectMedia(field){
+  const items=[];
+  Object.keys(hist).forEach(code=>{
+    (hist[code]||[]).forEach((m,idx)=>{
+      if(m[field])items.push({code,m,idx});
+    });
+  });
+  return items.sort((a,b)=>(b.m.ts||b.idx)-(a.m.ts||a.idx));
+}
+
+function renderFotos(){
+  const box=$('#l-gfotos');
+  box.textContent='';
+  const photos=collectMedia('img');
+  if(!photos.length){
+    const p=document.createElement('p');
+    p.style.cssText='grid-column:1/-1;color:var(--mu);padding:12px 4px;font-size:13px';
+    p.textContent='Aquí aparecerán todas las fotos reales que envíes o recibas en JICAMAVI.';
+    box.append(p);
+    return;
+  }
+  photos.forEach(({code,m})=>{
+    const card=document.createElement('button');card.className='ph-card glass';
+    const th=document.createElement('div');th.className='ph-thumb';
+    const img=document.createElement('img');img.src=m.img;img.alt='Foto';th.append(img);
+    const b=document.createElement('b');b.textContent=m.me?('Enviada a '+nameOf(code)):('De '+(m.sender||nameOf(code)));
+    const sm=document.createElement('small');sm.textContent=fmtDateTime(m.ts)||'Chat JICAMAVI';
+    card.append(th,b,sm);
+    card.onclick=()=>{$('#imgModalSrc').src=m.img;$('#imgModal').hidden=false};
+    box.append(card);
+  });
+}
+
+function renderAudios(){
+  const box=$('#l-gaudios');
+  box.textContent='';
+  const audios=collectMedia('audio');
+  if(!audios.length){
+    const p=document.createElement('p');
+    p.style.cssText='color:var(--mu);padding:12px 4px;font-size:13px';
+    p.textContent='Aquí aparecerán todas las notas de voz reales enviadas y recibidas.';
+    box.append(p);
+    return;
+  }
+  audios.forEach(({code,m})=>{
+    const card=document.createElement('div');card.className='audio-card glass';
+    const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;gap:8px;font-size:12.5px';
+    const b=document.createElement('b');b.textContent=m.me?('Tú → '+nameOf(code)):('De '+(m.sender||nameOf(code)));
+    const tm=document.createElement('small');tm.style.color='var(--mu)';tm.textContent=fmtDateTime(m.ts);
+    head.append(b,tm);
+    const aud=document.createElement('audio');aud.controls=true;aud.preload='metadata';aud.src=m.audio;
+    card.append(head,aud);
+    box.append(card);
+  });
+}
+
+function inviteUrl(){
+  const base=(location.protocol==='http:'||location.protocol==='https:')
+    ?(location.origin+location.pathname)
+    :'PENDIENTE_URL_HTTPS_PUBLICA';
+  if(base==='PENDIENTE_URL_HTTPS_PUBLICA')return base+'?add='+me;
+  return base+'?add='+encodeURIComponent(me)+'&name='+encodeURIComponent(myName||'Familiar');
+}
+
+function updateNotifUI(){
+  const supported=('Notification' in window)&&('serviceWorker' in navigator);
+  const perm=supported?Notification.permission:'denied';
+  $('#bellDot').hidden=(perm==='granted');
+  if(!supported){$('#notifStatus').textContent='Este navegador no soporta notificaciones web.';return}
+  if(!API_READY||VAPID_PUBLIC_KEY.includes('PENDIENTE')){
+    $('#notifStatus').textContent='Servidor Push pendiente en config.js. Permiso navegador: '+perm+'.';
+    return;
+  }
+  $('#notifStatus').textContent=perm==='granted'
+    ?'Notificaciones activadas en este dispositivo.'
+    :perm==='denied'
+      ?'Permiso bloqueado en los ajustes del navegador.'
+      :'Pulsa Activar para recibir avisos de llamadas y mensajes.';
+}
+
+function renderInviteQR(){
+  const box=$('#invite-qr');
+  if(!box)return;
+  box.textContent='';
+  const url=inviteUrl();
+  if(typeof QRCode==='undefined'){
+    box.textContent='No se ha podido cargar el generador QR. Comprueba tu conexión.';
+    box.style.color='#263044';
+    box.style.fontSize='12px';
+    box.style.padding='18px';
+    return;
+  }
+  new QRCode(box,{text:url,width:180,height:180,colorDark:'#111827',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+}
+
+function renderAll(){
+  const clean=(myName||'').trim();
+  $('#hi').textContent=clean?`¡Hola, ${clean}! 👋`:'¡Hola! 👋';
+  $('#quickNameBox').hidden=!!clean;
+  if($('#pn').value!==clean)$('#pn').value=clean;
+  $('#pav').textContent=clean?clean[0].toUpperCase():'?';
+  $('#cd').textContent=me;
+  $('#lnk-dl').textContent=inviteUrl();
+  renderInviteQR();
+
+  renderFavGrid('#home-fav-fam','f','Añade a tu primer familiar con +');
+  renderFavGrid('#home-fav-ami','a','Añade a tu primer amigo con +');
+  renderContactList('#l-fam','f');
+  renderContactList('#l-ami','a');
+  renderChats();
+  renderCallHistory('#l-hcall',false);
+  renderCallHistory('#l-hvid',true);
+  renderFotos();
+  renderAudios();
+
+  const totalUnread=(groupUnread.f||0)+(groupUnread.a||0)+contacts.reduce((s,c)=>s+(c.u||0),0);
+  $('#navChatBadge').hidden=totalUnread===0;
+  $('#navChatBadge').textContent=totalUnread>99?'99+':String(totalUnread);
+  updateNotifUI();
+}
+
+/* ---------- PUSH ---------- */
 async function notifyUser(code,title,body,type){
   if(!API_READY)return;
-  try{await fetch(API_BASE+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,title,body,url:'/?incoming='+encodeURIComponent(type)+'&from='+encodeURIComponent(me)+'&name='+encodeURIComponent(myName||'Familia'),data:{type,from:me,name:myName}})});}catch(e){console.warn('No se pudo enviar la notificación',e);}
+  try{
+    await fetch(API_BASE+'/notify',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        code,title,body,
+        url:'/?incoming='+encodeURIComponent(type)+'&from='+encodeURIComponent(me)+'&name='+encodeURIComponent(myName||'Familia'),
+        data:{type,from:me,name:myName}
+      })
+    });
+  }catch(e){console.warn('No se pudo enviar notificación',e)}
 }
+
 function urlBase64ToUint8Array(value){
   const pad='='.repeat((4-value.length%4)%4),base=(value+pad).replace(/-/g,'+').replace(/_/g,'/');
   return Uint8Array.from(atob(base),c=>c.charCodeAt(0));
 }
-async function setupPush(){
-  if(!API_READY||!('serviceWorker' in navigator)||!('PushManager' in window)||VAPID_PUBLIC_KEY.includes('PENDIENTE'))return;
+
+async function setupPush(userInitiated=false){
+  if(!('serviceWorker' in navigator)||!('Notification' in window)){
+    if(userInitiated)toast('Este navegador no admite notificaciones');
+    return;
+  }
   try{
-    const permission=await Notification.requestPermission();
-    if(permission!=='granted')return;
+    let perm=Notification.permission;
+    if(perm==='default'&&userInitiated)perm=await Notification.requestPermission();
+    updateNotifUI();
+    if(perm!=='granted'){
+      if(userInitiated)toast('Activa el permiso de notificaciones en tu navegador');
+      return;
+    }
     const reg=await navigator.serviceWorker.register('./sw.js');
+    if(!API_READY||!('PushManager' in window)||VAPID_PUBLIC_KEY.includes('PENDIENTE')){
+      if(userInitiated)toast('Permiso concedido. Falta configurar config.js para Push');
+      return;
+    }
     let sub=await reg.pushManager.getSubscription();
     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
-    await fetch(API_BASE+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:me,subscription:sub})});
-  }catch(e){console.warn('Notificaciones no disponibles',e);}
+    await fetch(API_BASE+'/subscribe',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({code:me,subscription:sub})
+    });
+    if(userInitiated)toast('Notificaciones activadas');
+  }catch(e){
+    console.warn('Error en notificaciones',e);
+    if(userInitiated)toast('No se pudieron activar las notificaciones');
+  }
 }
+
+/* ---------- PEERJS Y PRESENCIA ---------- */
 function start(){
+  if(peer){try{peer.destroy()}catch(e){}}
+  status(null,'Conectando…');
   const peerOptions={config:{iceServers:ICE}};
-  if(API_READY){const u=new URL(SERVER_URL);Object.assign(peerOptions,{host:u.hostname,port:u.port?Number(u.port):443,path:'/peerjs',secure:true});}
+  if(API_READY){
+    const u=new URL(SERVER_URL);
+    Object.assign(peerOptions,{host:u.hostname,port:u.port?Number(u.port):443,path:'/peerjs',secure:true});
+  }
   peer=new Peer('famivoz-'+me,peerOptions);
-  peer.on('open',()=>{status(true,'Conectado');setupPush()});
+
+  peer.on('open',()=>{
+    status(true,'Conectado');
+    if('Notification' in window&&Notification.permission==='granted')setupPush(false);
+    probeAllContacts(true);
+  });
   peer.on('disconnected',()=>{status(false,'Reconectando…');try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{
-    if(e.type==='unavailable-id'){me=gen();sv('fv_code',me);$('#me').textContent=me;start();return}
-    if(e.type==='peer-unavailable')return;
+    if(e.type==='unavailable-id'){me=gen();sv('fv_code',me);renderAll();start();return}
+    if(e.type==='peer-unavailable'){
+      const m=/famivoz-([A-Z0-9]{6})/i.exec(e.message||'');
+      if(m){presence[m[1].toUpperCase()]='offline';renderAll()}
+      return;
+    }
     status(false,'Sin conexión');
   });
   peer.on('connection',c=>c.on('open',()=>setup(c)));
   peer.on('call',c=>{
     if(call||inc){c.close();return}
-    inc=c;const code=c.peer.replace('famivoz-','');addContact(code);
-    $('#in').textContent=nameOf(code);$('#ia').textContent=nameOf(code)[0];
-    $('#iv').textContent=(c.metadata&&c.metadata.video)?'Videollamada entrante…':'Llamada entrante…';
-    $('#inc').hidden=false;ring(true);
-    c.on('close',()=>{if(inc===c){inc=null;$('#inc').hidden=true;ring(false)}});
+    inc=c;
+    const code=c.peer.replace('famivoz-','');
+    const video=!!(c.metadata&&c.metadata.video);
+    addContact(code,c.metadata?.name,'f');
+    presence[code]='online';
+    callMeta={code,video,dir:'in',answered:false};
+    $('#in').textContent=nameOf(code);
+    $('#ia').textContent=nameOf(code)[0].toUpperCase();
+    $('#iv').textContent=video?'Videollamada entrante…':'Llamada entrante…';
+    $('#inc').hidden=false;
+    ring(true);
+    c.on('close',()=>{
+      if(inc===c){
+        inc=null;$('#inc').hidden=true;ring(false);
+        if(callMeta&&!callMeta.answered)recordCall(callMeta.code,callMeta.video,'missed',0);
+        callMeta=null;
+      }
+    });
   });
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&peer.disconnected)try{peer.reconnect()}catch(e){}});
-function setup(c){
-  const code=c.peer.replace('famivoz-','');conns[code]=c;
-  c.on('data',d=>onData(code,d));c.on('close',()=>{if(conns[code]===c)delete conns[code]});
-}
-function getConn(code){return new Promise((ok,no)=>{
-  let c=conns[code];if(c&&c.open)return ok(c);
-  c=peer.connect('famivoz-'+code,{reliable:true});
-  const t=setTimeout(()=>no(),9000);
-  c.on('open',()=>{clearTimeout(t);setup(c);ok(c)});c.on('error',()=>no());
-})}
 
-/* contactos y chat */
-function addContact(code,name){
-  if(code===me||contacts.some(c=>c.code===code))return;
-  contacts.push({code,name:name||('Código '+code),u:0});sv('fv_ct',contacts);drawList();
+function setup(c){
+  const code=c.peer.replace('famivoz-','');
+  conns[code]=c;
+  presence[code]='online';
+  renderAll();
+  c.on('data',d=>onData(code,d));
+  c.on('close',()=>{if(conns[code]===c){delete conns[code];presence[code]='offline';renderAll()}});
+  c.on('error',()=>{if(conns[code]===c)delete conns[code];presence[code]='offline';renderAll()});
 }
-function drawList(){
-  const box=$('#cl');box.textContent='';
-  if(!contacts.length){const p=document.createElement('p');p.style.cssText='color:#9aa0d0;padding:6px';p.textContent='Aún no hay nadie. Añade a tu familia abajo.';box.append(p)}
-  contacts.forEach(c=>{
-    const b=document.createElement('button');b.className='glass ct';
-    b.innerHTML='<div class="av"></div><div class="n"><b></b><br><small></small></div>';
-    b.querySelector('.av').textContent=c.name[0].toUpperCase();
-    b.querySelector('b').textContent=c.name;
-    const h=hist[c.code]||[],l=h[h.length-1];
-    b.querySelector('small').textContent=l?(l.text||'📷 Foto'):'Toca para hablar';
-    if(c.u){const s=document.createElement('span');s.className='bd';s.textContent=c.u;b.append(s)}
-    b.onclick=()=>openChat(c.code);box.append(b);
+
+function getConn(code){
+  return new Promise((ok,no)=>{
+    if(!peer||peer.destroyed)return no(new Error('Peer no listo'));
+    let c=conns[code];
+    if(c&&c.open)return ok(c);
+    try{c=peer.connect('famivoz-'+code,{reliable:true})}
+    catch(e){return no(e)}
+    let done=false;
+    const t=setTimeout(()=>{if(!done){done=true;presence[code]='offline';renderAll();no(new Error('Timeout'))}},8000);
+    c.on('open',()=>{if(!done){done=true;clearTimeout(t);setup(c);ok(c)}});
+    c.on('error',err=>{if(!done){done=true;clearTimeout(t);presence[code]='offline';renderAll();no(err)}});
   });
 }
-function openChat(code){
-  cur=code;const c=contacts.find(x=>x.code===code);if(c){c.u=0;sv('fv_ct',contacts)}
-  $('#ct').textContent=nameOf(code);$('#chat').hidden=false;drawMsgs();
+
+function checkPresence(code){
+  if(!peer||!peer.open)return;
+  if(conns[code]&&conns[code].open){presence[code]='online';return}
+  presence[code]='checking';
+  getConn(code).then(c=>{try{c.send({t:'ping',name:myName})}catch(e){}}).catch(()=>{presence[code]='offline';renderAll()});
 }
+
+function probeAllContacts(force){
+  if(!peer||!peer.open)return;
+  contacts.forEach((c,i)=>{
+    if(conns[c.code]&&conns[c.code].open){presence[c.code]='online';return}
+    if(force||!presence[c.code]||presence[c.code]==='offline')setTimeout(()=>checkPresence(c.code),i*120);
+  });
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&peer){
+    if(peer.disconnected)try{peer.reconnect()}catch(e){}
+    probeAllContacts(false);
+  }
+});
+
+/* ---------- CONTACTOS Y CHAT ---------- */
+function addContact(code,name,g='f'){
+  if(!code||code===me)return;
+  const clean=(name||'').trim();
+  const existing=contacts.find(c=>c.code===code);
+  if(existing){
+    if(clean&&existing.name.startsWith('Código ')){existing.name=clean;sv('fv_ct',contacts);renderAll()}
+    return;
+  }
+  contacts.push({code,name:clean||('Código '+code),u:0,g:g==='a'?'a':'f',fav:false});
+  sv('fv_ct',contacts);
+  renderAll();
+  if(peer&&peer.open)checkPresence(code);
+}
+
+function removeContact(code){
+  contacts=contacts.filter(c=>c.code!==code);
+  sv('fv_ct',contacts);
+  if(cur===code){$('#chat').hidden=true;cur=null}
+  renderAll();
+  toast('Contacto eliminado');
+}
+
+function openChat(code){
+  cur=code;
+  if(code===GROUP_FAM){groupUnread.f=0;sv('fv_gu',groupUnread)}
+  else if(code===GROUP_AMI){groupUnread.a=0;sv('fv_gu',groupUnread)}
+  else{const c=contacts.find(x=>x.code===code);if(c){c.u=0;sv('fv_ct',contacts)}}
+  const isGrp=isGroupId(code);
+  $('#c1').hidden=isGrp;$('#c2').hidden=isGrp;
+  $('#ct').textContent=nameOf(code);
+  $('#chat').hidden=false;
+  drawMsgs();
+  renderAll();
+}
+
 function drawMsgs(){
-  const box=$('#ms');box.textContent='';
-  (hist[cur]||[]).forEach(m=>{
-    const d=document.createElement('div');d.className='m '+(m.me?'o':'i');
-    if(m.img){const i=document.createElement('img');i.src=m.img;d.append(i)}
-    else if(m.audio){const a=document.createElement('audio');a.controls=true;a.preload='metadata';a.src=m.audio;a.style.maxWidth='100%';d.append(a)}
-    else d.textContent=m.text||'📷 Foto';
+  const box=$('#ms');
+  box.textContent='';
+  const list=hist[cur]||[];
+  if(!list.length){
+    const p=document.createElement('p');
+    p.style.cssText='color:var(--mu);text-align:center;margin-top:24px;font-size:13px';
+    p.textContent=isGroupId(cur)?'Escribe, envía fotos o notas de voz al grupo.':'Aún no hay mensajes. ¡Saluda!';
+    box.append(p);
+  }
+  list.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='m-msg '+(m.me?'o':'i');
+    if(!m.me&&m.sender){
+      const sp=document.createElement('span');sp.className='sender';sp.textContent=m.sender;
+      d.append(sp);
+    }
+    if(m.img){
+      const i=document.createElement('img');i.src=m.img;i.alt='Foto';
+      i.onclick=()=>{$('#imgModalSrc').src=m.img;$('#imgModal').hidden=false};
+      d.append(i);
+    }else if(m.audio){
+      const a=document.createElement('audio');a.controls=true;a.preload='metadata';a.src=m.audio;
+      d.append(a);
+    }else{
+      const tx=document.createElement('span');tx.textContent=m.text||'';
+      d.append(tx);
+    }
     box.append(d);
   });
   box.scrollTop=box.scrollHeight;
 }
-function add(code,m){(hist[code]=hist[code]||[]).push(m);if(hist[code].length>100)hist[code].shift();sv('fv_h',hist);if(cur===code&&!$('#chat').hidden)drawMsgs();drawList()}
+
+function addMessage(target,m){
+  (hist[target]=hist[target]||[]).push({...m,ts:m.ts||Date.now()});
+  if(hist[target].length>120)hist[target].shift();
+  sv('fv_h',hist);
+  if(cur===target&&!$('#chat').hidden)drawMsgs();
+  renderAll();
+}
+
 function onData(code,d){
-  addContact(code,d.name);
-  if(d.t==='msg')add(code,{me:false,text:d.text});
-  else if(d.t==='imgurl'&&typeof d.url==='string')add(code,{me:false,img:d.url});
-  else if(d.t==='audio'&&typeof d.url==='string')add(code,{me:false,audio:d.url});
-  if(cur!==code||$('#chat').hidden){const c=contacts.find(x=>x.code===code);if(c){c.u=(c.u||0)+1;sv('fv_ct',contacts);drawList()}if(navigator.vibrate)navigator.vibrate(200)}
+  if(!d||typeof d!=='object')return;
+  addContact(code,d.name,'f');
+  if(d.t==='ping'){try{conns[code]?.send({t:'pong',name:myName})}catch(e){}return}
+  if(d.t==='pong')return;
+
+  let target=code;
+  if(d.group==='a')target=GROUP_AMI;
+  else if(d.group)target=GROUP_FAM;
+  const sender=d.group?(d.name||nameOf(code)):null;
+
+  if(d.t==='msg')addMessage(target,{me:false,text:d.text,sender});
+  else if(d.t==='imgurl'&&typeof d.url==='string')addMessage(target,{me:false,img:d.url,sender});
+  else if(d.t==='audio'&&typeof d.url==='string')addMessage(target,{me:false,audio:d.url,sender});
+
+  if(cur!==target||$('#chat').hidden){
+    if(target===GROUP_FAM){groupUnread.f=(groupUnread.f||0)+1;sv('fv_gu',groupUnread)}
+    else if(target===GROUP_AMI){groupUnread.a=(groupUnread.a||0)+1;sv('fv_gu',groupUnread)}
+    else{const c=contacts.find(x=>x.code===code);if(c){c.u=(c.u||0)+1;sv('fv_ct',contacts)}}
+    renderAll();
+    if(navigator.vibrate)navigator.vibrate(200);
+  }
 }
+
+async function deliverPayload(target,payload,notifTitle,notifBody,notifType){
+  if(isGroupId(target)){
+    const g=target===GROUP_AMI?'a':'f';
+    const members=contacts.filter(c=>c.g===g);
+    if(!members.length)throw new Error('NO_CONTACTS');
+    const results=await Promise.allSettled(
+      members.map(async c=>{
+        const conn=await getConn(c.code);
+        conn.send({...payload,group:g,name:myName});
+        notifyUser(c.code,notifTitle,notifBody,notifType);
+      })
+    );
+    const sent=results.filter(r=>r.status==='fulfilled').length;
+    if(!sent)throw new Error('NONE_CONNECTED');
+    return sent;
+  }
+  const c=await getConn(target);
+  c.send({...payload,name:myName});
+  notifyUser(target,notifTitle,notifBody,notifType);
+  return 1;
+}
+
 async function sendMsg(){
-  const t=$('#tx').value.trim();if(!t)return;
-  try{const c=await getConn(cur);c.send({t:'msg',text:t,name:myName});add(cur,{me:true,text:t});notifyUser(cur,'Nuevo mensaje de '+(myName||'tu familia'),t,'message');$('#tx').value=''}
-  catch(e){toast('Ahora no está conectado')}
+  const t=$('#tx').value.trim();
+  if(!t||!cur)return;
+  try{
+    await deliverPayload(cur,{t:'msg',text:t},'Nuevo mensaje de '+(myName||'tu familia'),t,'message');
+    addMessage(cur,{me:true,text:t});
+    $('#tx').value='';
+  }catch(e){
+    toast(e.message==='NO_CONTACTS'?'No hay contactos en este grupo todavía':'Ahora no está conectado');
+  }
 }
-function shrink(f){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,960/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error('No se pudo comprimir la foto')),'image/jpeg',.72)};i.onerror=()=>reject(new Error('No se pudo abrir la foto'));i.src=URL.createObjectURL(f)})}
+
+/* ---------- FOTOS Y NOTAS DE VOZ ---------- */
+function shrink(f){
+  return new Promise((resolve,reject)=>{
+    const i=new Image();
+    const objUrl=URL.createObjectURL(f);
+    i.onload=()=>{
+      URL.revokeObjectURL(objUrl);
+      const s=Math.min(1,960/Math.max(i.width,i.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
+      c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+      c.toBlob(b=>b?resolve(b):reject(new Error('No se pudo comprimir la foto')),'image/jpeg',.75);
+    };
+    i.onerror=()=>{URL.revokeObjectURL(objUrl);reject(new Error('No se pudo abrir la foto'))};
+    i.src=objUrl;
+  });
+}
+
 async function uploadMedia(blob,extension){
   const filename=Date.now()+'-'+(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2))+'.'+extension;
   const path=me+'/'+filename;
@@ -227,50 +1578,70 @@ async function uploadMedia(blob,extension){
   if(!response.ok)throw new Error('Storage '+response.status);
   return SUPABASE_URL+'/storage/v1/object/public/voice-notes/'+path.split('/').map(encodeURIComponent).join('/');
 }
-async function sendPhoto(f){
-  if(!f)return;
+
+async function sendPhoto(f,targetCode){
+  const target=targetCode||cur;
+  if(!f||!target)return;
   try{
-    const b=await shrink(f),url=await uploadMedia(b,'jpg'),c=await getConn(cur);
-    c.send({t:'imgurl',url,name:myName});
-    add(cur,{me:true,img:url});
-    notifyUser(cur,'Nueva foto de '+(myName||'tu familia'),'Te han enviado una foto','photo');
-  }catch(e){console.warn(e);toast('No se pudo enviar la foto')}
+    toast('Enviando foto…');
+    const b=await shrink(f);
+    const url=await uploadMedia(b,'jpg');
+    await deliverPayload(target,{t:'imgurl',url},'Nueva foto de '+(myName||'tu familia'),'Te han enviado una foto','photo');
+    addMessage(target,{me:true,img:url});
+    toast('Foto enviada');
+  }catch(e){
+    console.warn(e);
+    toast(e.message==='NO_CONTACTS'?'Añade primero contactos a este grupo':'No se pudo enviar la foto');
+  }
 }
 
+let voiceRecorder=null,voiceStream=null,voiceTimer=null,voiceChunks=[],voiceTarget=null;
+function pickAudioMime(){
+  if(typeof MediaRecorder==='undefined'||!MediaRecorder.isTypeSupported)return '';
+  return ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+}
+function extFromMime(mime){
+  const m=(mime||'').toLowerCase();
+  if(m.includes('mp4')||m.includes('aac'))return 'm4a';
+  if(m.includes('ogg'))return 'ogg';
+  return 'webm';
+}
 
-/* notas de voz */
-let voiceRecorder=null,voiceStream=null,voiceTimer=null,voiceChunks=[];
-function blobAsDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});}
 async function toggleVoiceRecording(){
-  if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();return;}
-  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Este navegador no permite grabar audio');return;}
+  if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Este navegador no permite grabar audio');return}
+  if(!cur){toast('Abre primero una conversación');return}
   try{
+    voiceTarget=cur;
     voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
-    const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
-    voiceRecorder=new MediaRecorder(voiceStream,{mimeType:mime,audioBitsPerSecond:16000});
+    const mime=pickAudioMime();
+    voiceRecorder=new MediaRecorder(voiceStream,mime?{mimeType:mime,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});
     voiceChunks=[];
-    voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data);};
+    voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
     voiceRecorder.onstop=async()=>{
       clearTimeout(voiceTimer);
       if(voiceStream)voiceStream.getTracks().forEach(t=>t.stop());
-      voiceStream=null;
-      $('#vr').textContent='🎙️';
-      const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'});
+      voiceStream=null;$('#vr').textContent='🎙️';
+      const usedMime=voiceRecorder?.mimeType||mime||'audio/webm';
+      const blob=new Blob(voiceChunks,{type:usedMime});
       voiceRecorder=null;
       if(!blob.size)return;
-      if(blob.size>45000){toast('La nota es demasiado grande. Graba un audio más corto.');return;}
+      if(blob.size>2*1024*1024){toast('La nota es demasiado grande (máximo 2 MB)');return}
       try{
-        const url=await uploadMedia(blob,'webm');
-        const c=await getConn(cur);
-        c.send({t:'audio',url,name:myName});
-        add(cur,{me:true,audio:url});
-        notifyUser(cur,'Nota de voz de '+(myName||'tu familia'),'Te han enviado un audio','audio');
-      }catch(e){toast('No se pudo enviar la nota de voz');}
+        toast('Enviando nota de voz…');
+        const url=await uploadMedia(blob,extFromMime(blob.type||usedMime));
+        await deliverPayload(voiceTarget,{t:'audio',url},'Nota de voz de '+(myName||'tu familia'),'Te han enviado un audio','audio');
+        addMessage(voiceTarget,{me:true,audio:url});
+        toast('Nota de voz enviada');
+      }catch(e){
+        console.warn(e);
+        toast('No se pudo enviar la nota de voz');
+      }
     };
     voiceRecorder.start(250);
     $('#vr').textContent='⏹️';
-    toast('Grabando… pulsa ⏹️ para enviar (máximo 15 segundos)');
-    voiceTimer=setTimeout(()=>{if(voiceRecorder&&voiceRecorder.state==='recording')voiceRecorder.stop();},15000);
+    toast('Grabando… pulsa ⏹️ para enviar (máx. 30 s)');
+    voiceTimer=setTimeout(()=>{if(voiceRecorder&&voiceRecorder.state==='recording')voiceRecorder.stop()},30000);
   }catch(e){
     if(voiceStream)voiceStream.getTracks().forEach(t=>t.stop());
     voiceStream=null;
@@ -278,97 +1649,298 @@ async function toggleVoiceRecording(){
   }
 }
 
-/* llamadas */
+/* ---------- LLAMADAS WEBRTC E HISTORIAL ---------- */
+function recordCall(code,video,dir,dur){
+  callLog.unshift({code,video:!!video,dir,dur:dur||0,ts:Date.now()});
+  if(callLog.length>100)callLog.length=100;
+  sv('fv_calls',callLog);
+  renderAll();
+}
+
 function ring(on){
-  clearInterval(ringT);if(!on)return;
-  const go=()=>{if(navigator.vibrate)navigator.vibrate([400,200,400]);try{const a=new AudioContext(),o=a.createOscillator();o.frequency.value=660;o.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},350)}catch(e){}};
+  clearInterval(ringT);
+  if(!on)return;
+  const go=()=>{
+    if(navigator.vibrate)navigator.vibrate([400,200,400]);
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      const a=new AC(),o=a.createOscillator();
+      o.frequency.value=660;o.connect(a.destination);o.start();
+      setTimeout(()=>{o.stop();a.close()},350);
+    }catch(e){}
+  };
   go();ringT=setInterval(go,2000);
 }
+
 async function media(video){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador no permite llamadas');return null}
   try{return await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false})}
-  catch(e){toast('Permite el micrófono y la cámara');return null}
+  catch(e){toast('Permite el micrófono'+(video?' y la cámara':'')+' para llamar');return null}
 }
+
 function attach(c,code,video){
-  call=c;$('#cn').textContent=nameOf(code);$('#ca').textContent=nameOf(code)[0];
+  call=c;callStartMs=0;
+  $('#cn').textContent=nameOf(code);
+  $('#ca').textContent=nameOf(code)[0].toUpperCase();
   $('#lv').hidden=!video;$('#cm').hidden=!video;$('#rv').hidden=!video;$('#ca').hidden=false;
+  $('#mu').textContent='🎤';$('#cm').textContent='📷';
   if(video)$('#lv').srcObject=stream;
   $('#call').hidden=false;
-  c.on('stream',s=>{$('#rv').srcObject=s;$('#rv').play().catch(()=>{});$('#cs').textContent='En llamada';if(video)$('#ca').hidden=true});
-  c.on('close',endCall);c.on('error',endCall);
-  setTimeout(()=>{if(call===c&&$('#cs').textContent==='Llamando…'){endCall();toast('No contesta')}},35000);
+
+  c.on('stream',s=>{
+    callStartMs=Date.now();
+    $('#cs').textContent='En llamada';
+    if(video){$('#rv').srcObject=s;$('#rv').play().catch(()=>{});$('#ca').hidden=true}
+    else{$('#ra').srcObject=s;$('#ra').play().catch(()=>{})}
+  });
+  c.on('close',endCall);
+  c.on('error',endCall);
+  clearTimeout(callTimeout);
+  callTimeout=setTimeout(()=>{
+    if(call===c&&$('#cs').textContent==='Llamando…'){endCall();toast('No contesta')}
+  },35000);
 }
-async function startCall(video){
-  if(call)return;const code=cur;
-  stream=await media(video);if(!stream)return;
+
+async function startCall(video,targetCode){
+  const code=targetCode||cur;
+  if(!code||isGroupId(code)){toast('Elige un contacto individual para llamar');return}
+  if(call)return;
+  if(!peer||peer.destroyed||!peer.open){toast('Sin conexión todavía. Espera un momento.');return}
+  stream=await media(video);
+  if(!stream)return;
+  callMeta={code,video,dir:'out',answered:false};
   $('#cs').textContent='Llamando…';
   notifyUser(code,video?'Videollamada entrante':'Llamada entrante',(myName||'Tu familia')+' te está llamando',video?'video-call':'call');
   const c=peer.call('famivoz-'+code,stream,{metadata:{video,name:myName}});
+  if(!c){toast('No se pudo iniciar la llamada');endCall();return}
   attach(c,code,video);
 }
+
 function endCall(){
+  clearTimeout(callTimeout);
+  if(callMeta){
+    const dur=callStartMs?Math.round((Date.now()-callStartMs)/1000):0;
+    const dir=(callMeta.dir==='out'&&!callStartMs)?'missed':callMeta.dir;
+    recordCall(callMeta.code,callMeta.video,dir,dur);
+    callMeta=null;callStartMs=0;
+  }
   if(call){try{call.close()}catch(e){}}
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  call=null;stream=null;$('#call').hidden=true;$('#rv').srcObject=null;$('#lv').srcObject=null;
-}
-async function answer(){
-  const c=inc,video=!!(c.metadata&&c.metadata.video),code=c.peer.replace('famivoz-','');
-  ring(false);$('#inc').hidden=true;inc=null;
-  stream=await media(video);if(!stream){c.close();return}
-  c.answer(stream);$('#cs').textContent='Conectando…';attach(c,code,video);
+  call=null;stream=null;
+  $('#call').hidden=true;
+  $('#rv').srcObject=null;$('#lv').srcObject=null;$('#ra').srcObject=null;
 }
 
-/* botones */
-$('#me').textContent=me;$('#nm').value=myName;
-$('#nm').oninput=e=>{myName=e.target.value.trim();sv('fv_name',myName)};
-$('#cp').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(me).then(()=>toast('Código copiado'));else toast('Tu código es '+me)};
-function showMyQr(){
-  $('#qrCanvas').textContent='';$('#qrCodeText').textContent=me;
-  if(typeof QRCode==='undefined'){toast('No se pudo cargar el generador QR. Comprueba Internet.');return}
-  new QRCode($('#qrCanvas'),{text:me,width:204,height:204,colorDark:'#090a18',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
-  $('#qrShare').hidden=false;
+async function answer(){
+  if(!inc)return;
+  const c=inc,video=!!(c.metadata&&c.metadata.video),code=c.peer.replace('famivoz-','');
+  if(callMeta)callMeta.answered=true;
+  ring(false);$('#inc').hidden=true;inc=null;
+  stream=await media(video);
+  if(!stream){c.close();return}
+  c.answer(stream);
+  $('#cs').textContent='Conectando…';
+  attach(c,code,video);
 }
-$('#showQr').onclick=showMyQr;
-$('#qrClose').onclick=()=>$('#qrShare').hidden=true;
-$('#qrCopy').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(me).then(()=>toast('Código copiado'));else toast('Tu código es '+me)};
-$('#shareCode').onclick=async()=>{
-  const message='¡Conéctate conmigo en FamiVoz! Mi código es: '+me;
-  try{if(navigator.share)await navigator.share({title:'Mi contacto FamiVoz',text:message});else if(navigator.clipboard){await navigator.clipboard.writeText(message);toast('Invitación copiada para compartir')}}catch(e){if(e.name!=='AbortError')toast('No se pudo compartir')}
+
+/* ---------- SELECTOR DE CONTACTO E INVITACIONES ---------- */
+function pickContact(title,onChoose){
+  if(!contacts.length){toast('Añade primero a un contacto con su código');go('add');return}
+  if(contacts.length===1){onChoose(contacts[0].code);return}
+  $('#pickerTitle').textContent=title;
+  const list=$('#pickerList');list.textContent='';
+  contacts.forEach(c=>{
+    const st=presenceInfo(c.code);
+    const btn=document.createElement('button');btn.className='ct glass';
+    const av=document.createElement('div');av.className='av2';av.textContent=c.name[0].toUpperCase();
+    const cx=document.createElement('div');cx.className='cx';
+    const b=document.createElement('b');b.textContent=c.name;
+    const sm=document.createElement('small');sm.textContent=st.text+' · '+(c.g==='a'?'Amigos':'Familia');
+    cx.append(b,sm);
+    btn.append(av,cx);
+    btn.onclick=()=>{$('#picker').hidden=true;onChoose(c.code)};
+    list.append(btn);
+  });
+  $('#picker').hidden=false;
+}
+
+function selAddGroup(g){
+  addGroup=g;
+  $('#sf').className=g==='f'?'on':'';
+  $('#sa').className=g==='a'?'on':'';
+  $('#sf').textContent=(g==='f'?'✔ ':'')+'FAMILIA';
+  $('#sa').textContent=(g==='a'?'✔ ':'')+'AMIGOS';
+}
+
+function switchAddTab(t){
+  $('#tab-c').className=t==='c'?'on':'';
+  $('#tab-i').className=t==='i'?'on':'';
+  $('#pane-c').style.display=t==='c'?'flex':'none';
+  $('#pane-i').style.display=t==='i'?'flex':'none';
+}
+
+function buildAppIconPngFile(){
+  return new Promise(resolve=>{
+    try{
+      const svg="<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 120 120'><defs><linearGradient id='g1' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='#00f0ff'/><stop offset='100%' stop-color='#a06bff'/></linearGradient><linearGradient id='g2' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='#ff5ce1'/><stop offset='100%' stop-color='#ff4d79'/></linearGradient></defs><rect width='120' height='120' rx='28' fill='#0d122e'/><rect x='8' y='8' width='104' height='104' rx='22' fill='none' stroke='url(#g1)' stroke-width='4'/><path d='M36 42c0-4 4-8 8-8h6c3 0 5 2 6 5l4 11c1 3 0 6-2 8l-5 4c4 8 10 14 18 18l4-5c2-2 5-3 8-2l11 4c3 1 5 3 5 6v6c0 4-4 8-8 8-25 0-45-20-45-45z' fill='url(#g1)'/><path d='M78 32c-4-4-10-4-14 0l-2 2-2-2c-4-4-10-4-14 0-4 4-4 10 0 14l16 16 16-16c4-4 4-10 0-14z' fill='url(#g2)'/></svg>";
+      const img=new Image();
+      const blob=new Blob([svg],{type:'image/svg+xml'});
+      const u=URL.createObjectURL(blob);
+      img.onload=()=>{
+        URL.revokeObjectURL(u);
+        const cv=document.createElement('canvas');cv.width=256;cv.height=256;
+        cv.getContext('2d').drawImage(img,0,0,256,256);
+        cv.toBlob(png=>resolve(png?new File([png],'jicamavi-icono.png',{type:'image/png'}):null),'image/png');
+      };
+      img.onerror=()=>{URL.revokeObjectURL(u);resolve(null)};
+      img.src=u;
+    }catch(e){resolve(null)}
+  });
+}
+
+async function shareInvite(via){
+  const url=inviteUrl();
+  const hasHttps=!url.startsWith('PENDIENTE_URL_HTTPS_PUBLICA');
+  const txt='¡Únete conmigo en JICAMAVI! Mi código personal es '+me+(myName?' ('+myName+')':'')+(hasHttps?'. Entra desde este enlace: '+url:'');
+  if(!hasHttps&&via!=='JICAMAVI'){
+    toast('Para compartir un enlace funcional abre JICAMAVI desde HTTPS');
+  }
+  if(via==='WhatsApp'){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}
+  if(via==='Telegram'){window.open('https://t.me/share/url?url='+encodeURIComponent(hasHttps?url:'')+'&text='+encodeURIComponent(txt),'_blank');return}
+  if(via==='Email'){window.location.href='mailto:?subject='+encodeURIComponent('Únete a JICAMAVI')+'&body='+encodeURIComponent(txt);return}
+  if(via==='JICAMAVI'){go('chats');toast('Elige una conversación para enviar tu código');return}
+
+  if(navigator.share){
+    try{
+      const iconFile=await buildAppIconPngFile();
+      const payload={title:'JICAMAVI - La Familia Siempre Cerca',text:txt};
+      if(hasHttps)payload.url=url;
+      if(iconFile&&navigator.canShare&&navigator.canShare({files:[iconFile]})){
+        await navigator.share({...payload,files:[iconFile]});
+      }else{
+        await navigator.share(payload);
+      }
+      return;
+    }catch(e){if(e.name==='AbortError')return}
+  }
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(()=>{});
+  toast('Invitación copiada para '+via);
+}
+
+/* ---------- PARÁMETROS DE ENTRADA (PUSH / INVITACIÓN) ---------- */
+function handleLaunchParams(){
+  const p=new URLSearchParams(location.search);
+  const from=(p.get('from')||'').trim().toUpperCase();
+  const incType=p.get('incoming');
+  const addCode=(p.get('add')||'').trim().toUpperCase();
+  const name=(p.get('name')||'').trim();
+
+  if(from&&from.length===6&&from!==me){
+    addContact(from,name,'f');
+    openChat(from);
+    if(incType==='call'||incType==='video-call')toast('Aviso de llamada de '+nameOf(from));
+    history.replaceState({},'',location.pathname);
+    return;
+  }
+  if(addCode&&addCode.length===6&&addCode!==me){
+    go('add');switchAddTab('c');
+    $('#ac').value=addCode;
+    if(name){$('#an').value=name;$('#avb').textContent=name[0].toUpperCase()}
+    toast('Código de invitación listo para guardar');
+    history.replaceState({},'',location.pathname);
+  }
+}
+
+/* ---------- EVENTOS ---------- */
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#btn-add-back').onclick=()=>go(prevScreen||'home');
+$('#btn-add-friend').onclick=()=>{selAddGroup('a');go('add');switchAddTab('c')};
+$('#btn-home-group').onclick=()=>openChat(GROUP_FAM);
+$('#gc-fam').onclick=()=>openChat(GROUP_FAM);
+$('#gc-ami').onclick=()=>openChat(GROUP_AMI);
+
+$('#btn-new-call').onclick=()=>pickContact('¿A quién quieres llamar?',c=>startCall(false,c));
+$('#btn-new-video').onclick=()=>pickContact('¿Videollamada con quién?',c=>startCall(true,c));
+
+$('#saveQuickName').onclick=()=>{
+  const v=$('#quickName').value.trim();
+  if(!v){toast('Escribe tu nombre');return}
+  myName=v;sv('fv_name',myName);renderAll();toast('¡Hola, '+myName+'!');
 };
-let qrScanner=null;
-$('#scanQr').onclick=async()=>{
-  if(typeof Html5Qrcode==='undefined'){toast('No se pudo cargar el lector QR. Comprueba Internet.');return}
-  $('#qrScan').hidden=false;
-  try{
-    qrScanner=new Html5Qrcode('qr-reader');
-    await qrScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},async decoded=>{
-      const code=String(decoded||'').trim().toUpperCase();
-      if(!/^[A-Z2-9]{6}$/.test(code)||code===me){toast('Ese QR no contiene un código FamiVoz válido');return}
-      $('#ac').value=code;
-      if(!$('#an').value.trim())$('#an').value='Familiar';
-      await stopQrScanner();$('#qrScan').hidden=true;toast('Código leído. Pulsa Añadir para guardar el contacto.');
-    },()=>{});
-  }catch(e){await stopQrScanner();$('#qrScan').hidden=true;toast('No se pudo abrir la cámara. Revisa el permiso de cámara.')}
-};
-async function stopQrScanner(){if(qrScanner){try{if(qrScanner.isScanning)await qrScanner.stop();await qrScanner.clear()}catch(e){}qrScanner=null}}
-$('#scanClose').onclick=async()=>{await stopQrScanner();$('#qrScan').hidden=true};
-$('#ad').onclick=()=>{
+$('#quickName').onkeydown=e=>{if(e.key==='Enter')$('#saveQuickName').click()};
+$('#pn').oninput=e=>{myName=e.target.value.trim();sv('fv_name',myName);renderAll()};
+
+$('#btn-filter-pill').onclick=()=>$('#gm').classList.toggle('on');
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filterG=b.dataset.filter;$('#gm').classList.remove('on');renderChats()});
+
+$('#tab-c').onclick=()=>switchAddTab('c');
+$('#tab-i').onclick=()=>switchAddTab('i');
+$('#sf').onclick=()=>selAddGroup('f');
+$('#sa').onclick=()=>selAddGroup('a');
+$('#an').oninput=function(){$('#avb').textContent=(this.value.trim()[0]||'?').toUpperCase()};
+$('#btn-save-contact').onclick=()=>{
   const n=$('#an').value.trim(),c=$('#ac').value.trim().toUpperCase();
   if(!n||c.length!==6){toast('Pon el nombre y el código de 6 letras');return}
   if(c===me){toast('Ese es tu propio código');return}
-  if(contacts.some(x=>x.code===c)){toast('Ya está en la lista');return}
-  addContact(c,n);$('#an').value='';$('#ac').value='';
+  if(contacts.some(x=>x.code===c)){toast('Ese contacto ya está guardado');return}
+  addContact(c,n,addGroup);
+  $('#an').value='';$('#ac').value='';$('#avb').textContent='?';
+  go(addGroup==='a'?'amigos':'familia');
+  toast(n+' añadido correctamente');
 };
-$('#bk').onclick=()=>{$('#chat').hidden=true;cur=null;drawList()};
-$('#c1').onclick=()=>startCall(false);$('#c2').onclick=()=>startCall(true);
-$('#sd').onclick=sendMsg;$('#tx').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
-$('#ph').onclick=()=>$('#fl').click();$('#fl').onchange=e=>{sendPhoto(e.target.files[0]);e.target.value=''};$('#vr').onclick=toggleVoiceRecording;
+
+$('#btn-copy-lnk').onclick=()=>{
+  const u=inviteUrl();
+  if(navigator.clipboard)navigator.clipboard.writeText(u).catch(()=>{});
+  toast('Enlace copiado');
+};
+document.querySelectorAll('[data-via]').forEach(b=>b.onclick=()=>shareInvite(b.dataset.via));
+$('#btn-native-share').onclick=()=>shareInvite('sistema');
+
+$('#btn-copy-code').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(me).catch(()=>{});toast('Código copiado: '+me)};
+$('#btn-invite-from-cfg').onclick=()=>{go('add');switchAddTab('i')};
+$('#btn-notif').onclick=()=>setupPush(true);
+$('#btn-push-cfg').onclick=()=>setupPush(true);
+$('#btn-reconnect').onclick=()=>start();
+$('#f0').onclick=()=>{document.body.classList.remove('big');$('#f0').classList.add('on');$('#f1').classList.remove('on')};
+$('#f1').onclick=()=>{document.body.classList.add('big');$('#f1').classList.add('on');$('#f0').classList.remove('on')};
+
+$('#btn-clear-hist').onclick=()=>{
+  if(!clearArmed){
+    clearArmed=true;$('#btn-clear-hist').textContent='Pulsa otra vez para confirmar';
+    setTimeout(()=>{clearArmed=false;$('#btn-clear-hist').textContent='Borrar historial local'},4000);
+    return;
+  }
+  clearArmed=false;$('#btn-clear-hist').textContent='Borrar historial local';
+  hist={};callLog=[];groupUnread={f:0,a:0};contacts.forEach(c=>c.u=0);
+  sv('fv_h',hist);sv('fv_calls',callLog);sv('fv_gu',groupUnread);sv('fv_ct',contacts);
+  renderAll();toast('Historial local borrado');
+};
+
+$('#pickerClose').onclick=()=>$('#picker').hidden=true;
+$('#picker').onclick=e=>{if(e.target===$('#picker'))$('#picker').hidden=true};
+$('#imgModal').onclick=()=>$('#imgModal').hidden=true;
+
+$('#bk').onclick=()=>{if(voiceRecorder&&voiceRecorder.state==='recording')voiceRecorder.stop();$('#chat').hidden=true;cur=null;renderAll()};
+$('#c1').onclick=()=>startCall(false);
+$('#c2').onclick=()=>startCall(true);
+$('#sd').onclick=sendMsg;
+$('#tx').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
+$('#ph').onclick=()=>{pendingPhotoTarget=cur;$('#fl').click()};
+$('#fl').onchange=e=>{const f=e.target.files[0];e.target.value='';const t=pendingPhotoTarget||cur;pendingPhotoTarget=null;sendPhoto(f,t)};
+$('#vr').onclick=toggleVoiceRecording;
+
 $('#hg').onclick=endCall;
-$('#mu').onclick=()=>{if(!stream)return;const t=stream.getAudioTracks()[0];t.enabled=!t.enabled;$('#mu').textContent=t.enabled?'🎤':'🔇'};
+$('#mu').onclick=()=>{if(!stream)return;const t=stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('#mu').textContent=t.enabled?'🎤':'🔇'};
 $('#cm').onclick=()=>{if(!stream)return;const t=stream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('#cm').textContent=t.enabled?'📷':'🚫'};
-$('#rj').onclick=()=>{if(inc)inc.close();inc=null;ring(false);$('#inc').hidden=true};
+$('#rj').onclick=()=>{if(inc)inc.close();inc=null;ring(false);$('#inc').hidden=true;if(callMeta){recordCall(callMeta.code,callMeta.video,'missed',0);callMeta=null}};
 $('#ac2').onclick=answer;
-drawList();start();
-if(!API_READY)status(null,'Servidor pendiente de configurar');
+
+// Arranque
+renderAll();
+start();
+handleLaunchParams();
+setInterval(()=>{if(!document.hidden)probeAllContacts(false)},30000);
 </script>
 </body>
 </html>

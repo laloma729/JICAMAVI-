@@ -12,18 +12,17 @@ Aplicación familiar instalable como PWA. Esta rama principal contiene la interf
 - Publicación automática mediante GitHub Actions y GitHub Pages.
 
 ## Publicación web
-El workflow `.github/workflows/pages.yml` publica los cambios de `main` en GitHub Pages. La URL prevista es:
+El workflow `.github/workflows/pages.yml` publica los cambios de `main` en GitHub Pages.
 
-https://laloma729.github.io/famivoz/
+**URL oficial de JICAMAVI:**
+https://laloma729.github.io/JICAMAVI-/
 
-En GitHub, comprueba **Settings → Pages → Build and deployment → GitHub Actions**.
+En GitHub, la publicación se administra en **Settings → Pages → Build and deployment → GitHub Actions**.
 
-## Configuración pendiente del servidor
-En `config.js` se conserva la clave pública VAPID existente, pero la URL de Render sigue marcada como pendiente porque no se ha confirmado una URL HTTPS real. Hasta completar `serverUrl`, la app no utilizará el servidor PeerJS/Push propio y no se deben dar por verificadas las llamadas ni las notificaciones Push en producción.
+## Configuración del servidor
+En `config.js` está configurada la URL HTTPS del servidor Render y la clave pública VAPID. La clave privada VAPID y la clave secreta de Supabase deben guardarse exclusivamente como variables de entorno en Render; nunca deben incluirse en este repositorio frontend.
 
-La clave privada VAPID y la clave secreta de Supabase solo deben guardarse como variables de entorno en Render. Nunca se deben incluir en este repositorio frontend.
-
-Servidor independiente: https://github.com/laloma729/famivoz-server
+Servidor independiente: https://github.com/laloma729/jicamavi-server
 
 ## Datos y limitaciones conocidas
 - Los mensajes, contactos e historial se conservan localmente en cada dispositivo; no existe sincronización histórica central entre teléfonos.

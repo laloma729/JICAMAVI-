@@ -1047,7 +1047,7 @@ function renderMigrationQR(){
  const payload=JSON.stringify({app:'JICAMAVI',version:1,profile:activeProfile.id,name:activeProfile.name,handle:activeProfile.handle,code:me});
  new QRCode(box,{text:payload,width:190,height:190,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
 }
-let scanStream=null,scanTimer=null;
+let scanStream=null,scanTimer=null,pendingMigrationProfile=null;
 
 function exportLocalBackup(){
  const data={app:'JICAMAVI',schema:'jicamavi-backup-v1',createdAt:new Date().toISOString(),items:{}};
@@ -1080,7 +1080,7 @@ async function startMigrationScan(){
   $('#scan-video').srcObject=scanStream;await $('#scan-video').play();
   if(!('BarcodeDetector' in window)){ $('#scan-status').textContent='Este navegador no ofrece lectura QR nativa. Introduce el código de perfil manualmente.';return}
   const detector=new BarcodeDetector({formats:['qr_code']});
-  const scan=async()=>{if(!scanStream)return;try{const codes=await detector.detect($('#scan-video'));if(codes.length){const data=JSON.parse(codes[0].rawValue);if(data.app==='JICAMAVI'){ $('#scan-code').value=data.code||'';$('#scan-status').textContent='Perfil detectado: '+(data.name||'JICAMAVI')+'. Pulsa «Usar este perfil».';stopMigrationScan();return}}}catch(e){}scanTimer=setTimeout(scan,450)};
+  const scan=async()=>{if(!scanStream)return;try{const codes=await detector.detect($('#scan-video'));if(codes.length){const data=JSON.parse(codes[0].rawValue);if(data.app==='JICAMAVI'){ pendingMigrationProfile=data;$('#scan-code').value=data.code||'';$('#scan-status').textContent='Perfil detectado: '+(data.name||'JICAMAVI')+'. Pulsa «Usar este perfil» para activar esa identidad.';stopMigrationScan();return}}}catch(e){}scanTimer=setTimeout(scan,450)};
   scan();
  }catch(e){$('#scan-status').textContent='No se pudo abrir la cámara. Comprueba el permiso o introduce el código manualmente.'}
 }
@@ -2130,7 +2130,7 @@ $('#migration-back').onclick=()=>go('home');
 $('#migration-show').onclick=()=>{stopMigrationScan();$('#migration-show').classList.add('on');$('#migration-scan').classList.remove('on');$('#migration-show-pane').hidden=false;$('#migration-scan-pane').hidden=true;renderProfile()};
 $('#migration-scan').onclick=()=>{$('#migration-scan').classList.add('on');$('#migration-show').classList.remove('on');$('#migration-show-pane').hidden=true;$('#migration-scan-pane').hidden=false};
 $('#scan-start').onclick=startMigrationScan;
-$('#scan-import').onclick=()=>{const code=$('#scan-code').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('Introduce un código de perfil válido de 6 caracteres');return}addContact(code,'Perfil migrado','f');toast('Perfil reconocido y añadido a tus contactos. Para recuperar mensajes y archivos, utiliza una copia de seguridad del dispositivo anterior.');stopMigrationScan();go('familia')};
+$('#scan-import').onclick=()=>{const code=$('#scan-code').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('Introduce un código de perfil válido de 6 caracteres');return}saveActiveProfile();const data=pendingMigrationProfile&&pendingMigrationProfile.code===code?pendingMigrationProfile:null;const target=data?profiles.find(p=>p.id===data.profile):activeProfile;if(!target){toast('Ese perfil no está en el selector de este dispositivo');return}target.code=code;if(data&&data.name)target.name=data.name;activeProfile=target;activeProfileId=target.id;me=code;myName=target.name;sv('fv_code',me);sv('fv_name,myName);sv('jicamavi_active_profile',activeProfileId);saveActiveProfile();if(peer){try{peer.destroy()}catch(e){}peer=null}pendingMigrationProfile=null;stopMigrationScan();renderAll();start();toast('Identidad del perfil activada. Importa también la copia de seguridad para recuperar chats e historial.');go('home')};
 $('#migration-export').onclick=exportLocalBackup;
 $('#migration-import').onclick=()=>$('#migration-file').click();
 $('#migration-file').onchange=e=>{const f=e.target.files[0];e.target.value='';importLocalBackup(f)};

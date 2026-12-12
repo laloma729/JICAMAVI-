@@ -2138,6 +2138,14 @@ $('#migration-copy-code').onclick=()=>{const code=$('#migration-code').textConte
 document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{$('#tx').value=b.dataset.quick;sendMsg()});
 document.querySelectorAll('nav.bottom-nav [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
+// Registrar el Service Worker al abrir la app para habilitar instalación y uso PWA.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(error => console.warn('No se pudo registrar el Service Worker:', error));
+  });
+}
+
 // Arranque
 if(!myName){myName='Juan Ángel';sv('fv_name',myName)}
 activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];

@@ -808,17 +808,18 @@ h1{font-size:20px;color:#fff}
       <div id="migration-show-pane" class="scroll">
         <div class="migration-card" style="text-align:center">
           <b>Tu perfil activo</b><div id="migration-profile-label" style="color:#A1A1A6;font-size:12px;margin-top:4px"></div>
-          <div id="migration-qr"></div><small style="color:#A1A1A6">Escanea este QR desde el otro dispositivo para reconocer tu perfil.</small>
+          <div id="migration-qr"></div><small style="color:#A1A1A6">El QR identifica el perfil activo. Para trasladar también contactos, conversaciones e historial, exporta e importa la copia de seguridad.</small>
         </div>
         <div class="migration-card"><b style="display:block;margin-bottom:12px">Cómo transferir tu cuenta</b>
           <div class="migration-steps">
             <div class="migration-step"><span class="num">1</span>Abre JICAMAVI en el dispositivo nuevo.</div>
             <div class="migration-step"><span class="num">2</span>Entra en Migración de cuenta y selecciona «Escanear».</div>
             <div class="migration-step"><span class="num">3</span>Escanea el código QR que aparece en este dispositivo.</div>
-            <div class="migration-step"><span class="num">4</span>Comprueba el perfil y confirma que es el tuyo.</div>
-            <div class="migration-step"><span class="num">5</span>Vuelve a iniciar sesión con tu perfil y verifica tus contactos.</div>
+            <div class="migration-step"><span class="num">4</span>En el dispositivo anterior, exporta la copia de seguridad y pásala al nuevo.</div>
+            <div class="migration-step"><span class="num">5</span>En el nuevo dispositivo, importa la copia y comprueba contactos y conversaciones.</div>
           </div>
         </div>
+        <div class="migration-card"><b style="display:block;margin-bottom:8px">Copia de seguridad local</b><p style="font-size:12px;color:#A1A1A6;margin-bottom:10px">Incluye perfiles, contactos, conversaciones e historial guardados en este dispositivo.</p><button class="big2" id="migration-export">Exportar copia de seguridad</button><input id="migration-file" type="file" accept="application/json,.json" hidden><button class="big2" id="migration-import" style="margin-top:8px;background:#2C2C2E!important">Importar copia de seguridad</button></div>
         <div class="migration-card"><b>¿Ya no tienes acceso al otro dispositivo?</b><p style="color:#A1A1A6;font-size:12px;margin:7px 0">Introduce este código numérico de 6 dígitos en el dispositivo nuevo.</p><div id="migration-code" style="font-size:30px;font-weight:800;letter-spacing:7px;color:#0095F6;text-align:center;margin:10px 0"></div><button class="big2" id="migration-copy-code">Copiar código</button></div>
       </div>
       <div id="migration-scan-pane" class="scroll" hidden>
@@ -1047,6 +1048,31 @@ function renderMigrationQR(){
  new QRCode(box,{text:payload,width:190,height:190,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
 }
 let scanStream=null,scanTimer=null;
+
+function exportLocalBackup(){
+ const data={app:'JICAMAVI',schema:'jicamavi-backup-v1',createdAt:new Date().toISOString(),items:{}};
+ Object.keys(localStorage).filter(k=>k.startsWith('fv_')||k.startsWith('jicamavi_')).forEach(k=>data.items[k]=localStorage.getItem(k));
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='JICAMAVI-copia-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+ toast('Copia de seguridad preparada');
+}
+function importLocalBackup(file){
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(data.app!=='JICAMAVI'||data.schema!=='jicamavi-backup-v1'||!data.items||typeof data.items!=='object')throw new Error('Formato no válido');
+   if(!confirm('La copia sustituirá los datos locales de JICAMAVI en este dispositivo. ¿Continuar?'))return;
+   Object.entries(data.items).forEach(([k,v])=>{if((k.startsWith('fv_')||k.startsWith('jicamavi_'))&&typeof v==='string')localStorage.setItem(k,v)});
+   toast('Copia importada. Reiniciando…');setTimeout(()=>location.reload(),500);
+  }catch(e){toast('No se pudo importar: copia no válida')}
+ };
+ reader.readAsText(file);
+}
+
 async function startMigrationScan(){
  if(!navigator.mediaDevices?.getUserMedia){$('#scan-status').textContent='La cámara no está disponible. Introduce el código manualmente.';return}
  try{
@@ -1238,7 +1264,7 @@ function renderChats(){
     const btn=document.createElement('button');btn.className='ct glass';
     const av=document.createElement('div');av.className='av2';av.textContent=ico;
     const cx=document.createElement('div');cx.className='cx';
-    const b=document.createElement('b');b.textContent=title;
+    const b=document.createElement('b');b.textContent=title+' 🔒';
     const sm=document.createElement('small');sm.textContent=previewText(gid);
     cx.append(b,sm);
     btn.append(av,cx);
@@ -1259,7 +1285,7 @@ function renderChats(){
       const btn=document.createElement('button');btn.className='ct glass';
       const av=document.createElement('div');av.className='av2';av.textContent=c.name[0].toUpperCase();
       const cx=document.createElement('div');cx.className='cx';
-      const b=document.createElement('b');b.textContent=c.name+' · '+(c.g==='a'?'Amigos':'Familia');
+      const b=document.createElement('b');b.textContent=c.name+' 🔒 · '+(c.g==='a'?'Amigos':'Familia');
       const sm=document.createElement('small');sm.textContent=previewText(c.code);
       cx.append(b,sm);
       const h=hist[c.code]||[],last=h[h.length-1];
@@ -2105,6 +2131,9 @@ $('#migration-show').onclick=()=>{stopMigrationScan();$('#migration-show').class
 $('#migration-scan').onclick=()=>{$('#migration-scan').classList.add('on');$('#migration-show').classList.remove('on');$('#migration-show-pane').hidden=true;$('#migration-scan-pane').hidden=false};
 $('#scan-start').onclick=startMigrationScan;
 $('#scan-import').onclick=()=>{const code=$('#scan-code').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('Introduce un código de perfil válido de 6 caracteres');return}addContact(code,'Perfil migrado','f');toast('Perfil reconocido y añadido a tus contactos. Para recuperar mensajes y archivos, utiliza una copia de seguridad del dispositivo anterior.');stopMigrationScan();go('familia')};
+$('#migration-export').onclick=exportLocalBackup;
+$('#migration-import').onclick=()=>$('#migration-file').click();
+$('#migration-file').onchange=e=>{const f=e.target.files[0];e.target.value='';importLocalBackup(f)};
 $('#migration-copy-code').onclick=()=>{const code=$('#migration-code').textContent;if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Código copiado')).catch(()=>toast(code));else toast(code)};
 document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{$('#tx').value=b.dataset.quick;sendMsg()});
 document.querySelectorAll('nav.bottom-nav [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));

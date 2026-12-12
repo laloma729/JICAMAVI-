@@ -1,5 +1,5 @@
-const CACHE = 'jicamavi-v4-amoled';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './config.js'];
+const CACHE = 'jicamavi-v5-pwa-android';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './config.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -44,8 +44,8 @@ self.addEventListener('push', event => {
   } catch (_) {}
   event.waitUntil(self.registration.showNotification(payload.title, {
     body: payload.body,
-    icon: './icon.svg',
-    badge: './icon.svg',
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
     tag: 'jicamavi-' + (payload.data?.type || 'aviso'),
     renotify: true,
     data: { url: payload.url || './', ...(payload.data || {}) }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b1458">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg">
@@ -552,76 +552,113 @@ input.inp::placeholder{color:#9aa3d4}
   max-width:90%;
   text-align:center;
 }
+
+/* JICAMAVI AMOLED mobile redesign */
+:root{--a:#0095F6;--b:#0095F6;--g:#1C1C1E;--gb:#2C2C2E;--tx:#fff;--mu:#A1A1A6;--ok:#30D158;--warn:#FFD60A;--bad:#FF453A}
+html,body{background:#000!important;color:#fff}
+body{background:#000!important}
+.bg{display:none!important}
+.glass,.welcome,.gc,.ct,.m,.empty-card,.audio-card,.ph-card,.sp,.row,.link-box,.share-hero{background:#1C1C1E!important;border:1px solid #2C2C2E!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.app{display:block;max-width:430px;width:100%;height:100dvh;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(78px + env(safe-area-inset-bottom,0px));}
+main{height:100%;width:100%;min-width:0}
+.scr{height:100%;gap:10px}
+nav.bottom-nav{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);padding:9px 10px calc(9px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#111;border-top:1px solid #2C2C2E}
+nav.bottom-nav button{height:52px;border:0;background:transparent;color:#8E8E93;border-radius:13px;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav.bottom-nav button span{font-size:20px;line-height:1}
+nav.bottom-nav button.on{color:#0095F6;background:#1C1C1E;box-shadow:none;transform:none}
+nav.bottom-nav .nav-badge{top:0;right:22%}
+header.top-bar{margin-bottom:4px;min-height:48px}
+.app-icon{display:none}
+h1{font-size:20px;color:#fff}
+.sub{color:#A1A1A6}
+.rb{background:#1C1C1E;border:1px solid #2C2C2E;color:#fff}
+.orb,.big2,.tab-switch button.on,.seg button.on{background:#0095F6!important;box-shadow:none!important;color:#fff}
+.big2.out,.rb.red{background:#FF453A!important;color:#fff}
+.inp{background:#1C1C1E!important;border:1px solid #2C2C2E!important}
+.av,.av2,.avb,.gi{background:#2C2C2E!important;color:#fff}
+.av::after{border-color:#1C1C1E}
+.welcome h2{color:#fff;background:none}
+.st-badge{color:#0095F6;background:#10283a;border-color:#164c70}
+.top h2,.st{color:#fff}
+#s-home .scroll{gap:12px}
+#s-home .welcome,#s-home .st-row,#s-home #home-fav-fam,#s-home #home-fav-ami,#s-home .actions{display:none!important}
+#s-home .scroll{overflow:auto}
+#s-home .call-hero{display:flex}
+#s-familia .list{gap:8px}
+#s-chats .pill{background:#1C1C1E}
+#chat{max-width:430px;left:50%;transform:translateX(-50%);width:100%;background:#000}
+#chat header{background:#111;border-bottom:1px solid #2C2C2E}
+#ms{background:#000}
+.m-msg{border-radius:18px}
+.m-msg.o{background:#0095F6}
+.m-msg.i{background:#1C1C1E}
+.comp{background:#111;border-top:1px solid #2C2C2E}
+#picker{background:rgba(0,0,0,.82)}
+.picker-card{background:#1C1C1E}
+.ov{background:#000}
+#toast{background:#1C1C1E!important;border:1px solid #2C2C2E!important}
+.screen-title{font-size:24px;font-weight:750;letter-spacing:-.4px}
+.profile-pill{display:flex;align-items:center;gap:8px;min-width:0;background:#1C1C1E;border:1px solid #2C2C2E;border-radius:999px;padding:5px 11px 5px 5px;color:#fff}
+.profile-pill .av2{width:32px;height:32px;font-size:13px}
+.profile-pill strong{font-size:12px;white-space:nowrap}
+.profile-pill small{display:block;color:#A1A1A6;font-size:10px;text-align:left}
+.call-filter{display:flex;align-items:center;gap:8px}
+.call-filter button{border:0;border-radius:999px;padding:8px 15px;background:#1C1C1E;color:#A1A1A6;font-size:12px}
+.call-filter button.on{background:#0095F6;color:#fff}
+.call-create{border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px;background:#1C1C1E;border:1px solid #2C2C2E}
+.call-create .orb{width:48px;height:48px;flex:none}
+.call-empty{text-align:center;padding:36px 20px;color:#A1A1A6;font-size:13px;line-height:1.5}
+.call-empty .empty-icon{font-size:34px;margin-bottom:12px}
+.contact-tools{display:flex;gap:8px;align-items:center}
+.contact-tools .inp{flex:1;min-width:0}
+.contact-actions{display:flex;gap:6px}
+.contact-actions .rb{width:34px;height:34px;font-size:14px}
+.contact-footer{margin-top:auto;display:grid;gap:12px;padding-top:12px}
+.text-link{border:0;background:none;color:#0095F6;text-align:center;padding:8px;font-size:13px}
+.lock{color:#A1A1A6;font-size:12px;margin-left:4px}
+.quick-replies{display:flex;gap:7px;overflow-x:auto;padding:7px 10px;background:#111}
+.quick-replies button{white-space:nowrap;border:1px solid #2C2C2E;background:#1C1C1E;color:#fff;border-radius:999px;padding:8px 11px;font-size:11px}
+.migration-card{background:#1C1C1E;border:1px solid #2C2C2E;border-radius:20px;padding:16px}
+.migration-steps{display:grid;gap:12px}
+.migration-step{display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.4;color:#E5E5EA}
+.migration-step .num{width:27px;height:27px;display:grid;place-items:center;flex:none;border-radius:50%;background:#0095F6;color:#fff;font-weight:800}
+#migration-qr{background:#fff;border-radius:14px;min-height:210px;min-width:210px;display:grid;place-items:center;padding:10px;margin:12px auto;width:max-content}
+#migration-qr img,#migration-qr canvas{max-width:190px;height:auto}
+.migration-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:#1C1C1E;border:1px solid #2C2C2E}
+.migration-switch button{border:0;background:none;color:#A1A1A6;padding:10px;border-radius:999px}
+.migration-switch button.on{background:#0095F6;color:#fff}
+#scan-video{width:100%;border-radius:16px;background:#111;max-height:250px;object-fit:cover}
+@media(min-width:431px){.app{border-left:1px solid #171717;border-right:1px solid #171717}}
+@media(max-height:650px){nav.bottom-nav button{height:46px}.app{padding-bottom:70px}}
+
 </style>
 </head>
 <body>
 <div class="bg"><i></i><i></i></div>
 
 <div class="app">
-  <nav class="sidebar" aria-label="Navegación principal">
-    <div class="nav-top">
-      <button class="on" data-go="home" id="n-home"><span>🏠</span>Inicio</button>
-      <button data-go="familia" id="n-familia"><span>👨‍👩‍👧</span>Familia</button>
-      <button data-go="amigos" id="n-amigos"><span>🤝</span>Amigos</button>
-      <button data-go="chats" id="n-chats"><span>💬</span>Chat<em class="nav-badge" id="navChatBadge" hidden>0</em></button>
-    </div>
-    <div class="nav-bot">
-      <button class="add-btn" data-go="add" id="n-add" title="Añadir contactos e invitar"><span>➕</span>Añadir</button>
-      <button data-go="ajustes" id="n-ajustes"><span>⚙️</span>Ajustes</button>
-    </div>
-  </nav>
+  <nav class="bottom-nav" aria-label="Navegación principal">
+<button class="on" data-go="home" id="n-home"><span>📞</span>Llamadas</button>
+<button data-go="familia" id="n-familia"><span>👥</span>Contactos</button>
+<button data-go="chats" id="n-chats"><span>💬</span>Conversaciones<em class="nav-badge" id="navChatBadge" hidden>0</em></button>
+<button data-go="notifs" id="n-notifs"><span>🔔</span>Notificaciones</button>
+</nav>
 
   <main>
-    <!-- INICIO -->
+    <!-- LLAMADAS -->
     <section class="scr on" id="s-home">
       <header class="top-bar">
-        <div class="logo">
-          <div class="app-icon" aria-hidden="true"><img src="./icon.svg" alt="" /></div>
-          <div style="min-width:0">
-            <h1>JICAMAVI</h1>
-            <div class="sub">
-              <span>La Familia Siempre Cerca ♥</span>
-              <span>·</span>
-              <span><span class="dot" id="dt"></span><span id="sx">Conectando…</span></span>
-            </div>
-          </div>
-        </div>
-        <button class="rb" id="btn-notif" aria-label="Notificaciones">🔔<span class="bell-dot" id="bellDot" hidden></span></button>
+        <button class="profile-pill" id="profile-open" aria-label="Cambiar perfil o migrar cuenta">
+          <span class="av2" id="active-avatar">J</span><span><strong id="active-profile-name">Juan Ángel</strong><small id="active-profile-handle">@juanangel · Administrador</small></span><span>⌄</span>
+        </button>
+        <div class="sub"><span class="dot" id="dt"></span><span id="sx">Conectando…</span></div>
       </header>
-
       <div class="scroll">
-        <section class="welcome glass">
-          <h2 id="hi">¡Hola! 👋</h2>
-          <p>Tu familia y amigos a un toque de distancia ❤️</p>
-          <div class="quick-name" id="quickNameBox" hidden>
-            <input class="inp glass" id="quickName" placeholder="Tu nombre (ej. Juan)" maxlength="20" autocomplete="off">
-            <button class="rb" id="saveQuickName" aria-label="Guardar nombre">✓</button>
-          </div>
-        </section>
-
-        <div class="st-row">
-          <div class="st">Tu familia ❤️</div>
-          <span class="st-badge">★ Más hablados</span>
-        </div>
-        <section id="home-fav-fam"></section>
-
-        <div class="st-row">
-          <div class="st">Tus amigos 🤝</div>
-          <span class="st-badge">★ Mejores amigos</span>
-        </div>
-        <section id="home-fav-ami"></section>
-
-        <div class="st-row" style="margin-top:4px">
-          <div class="st">¿Qué quieres hacer?</div>
-        </div>
-        <section class="actions">
-          <button class="ac" data-go="hist-llamadas"><div class="orb">📞</div>Llamar</button>
-          <button class="ac" data-go="hist-video"><div class="orb">📹</div>Videollamada</button>
-          <button class="ac" data-go="gal-fotos"><div class="orb">🖼️</div>Fotos</button>
-          <button class="ac" data-go="chats"><div class="orb">💬</div>Mensajes</button>
-          <button class="ac" data-go="gal-audios"><div class="orb">🎙️</div>Notas de voz</button>
-          <button class="ac" id="btn-home-group"><div class="orb">👨‍👩‍👧‍👦</div>Grupo</button>
-        </section>
+        <div class="top" style="margin:5px 0 0"><h2 class="screen-title">Llamadas</h2><button class="rb" id="calls-clear" aria-label="Borrar historial">🗑️</button></div>
+        <div class="call-filter"><button class="on" id="calls-all">Todas</button><button id="calls-missed">Perdido</button></div>
+        <button class="call-create" id="calls-create"><span class="orb">🔗</span><span style="text-align:left"><b>Crear enlaces de llamada</b><small style="display:block;color:#A1A1A6;margin-top:3px">Comparte un enlace para invitar a tu familia</small></span><span style="margin-left:auto;color:#A1A1A6">›</span></button>
+        <div id="l-hcall" class="list"></div>
+        <div id="calls-empty" class="call-empty" hidden><div class="empty-icon">📞</div>Aún no has hecho ninguna llamada.<br>Las llamadas perdidas se enumeran aquí.</div>
       </div>
     </section>
 
@@ -667,18 +704,16 @@ input.inp::placeholder{color:#9aa3d4}
       <div class="list" id="l-gaudios"></div>
     </section>
 
-    <!-- FAMILIA -->
+    <!-- CONTACTOS -->
     <section class="scr" id="s-familia">
-      <div class="top">
-        <h2>Mi Familia ❤️</h2>
-        <button class="rb" data-go="add" aria-label="Añadir o invitar">➕</button>
+      <div class="top"><h2 class="screen-title">Contactos</h2><button class="rb" id="contacts-search-toggle" aria-label="Buscar">⌕</button><button class="rb" id="contacts-add" aria-label="Añadir familiar">＋</button></div>
+      <div class="contact-tools" id="contacts-search-wrap" hidden><input class="inp" id="contacts-search" placeholder="Buscar contactos" autocomplete="off"></div>
+      <div class="list" id="l-allcontacts"></div>
+      <div class="contact-footer">
+        <button class="big2" id="contacts-invite">Invitar contactos</button>
+        <button class="text-link" id="contacts-transfer">⇄ Transferencia desde otro dispositivo</button>
       </div>
-      <button class="gc glass" id="gc-fam" style="margin-bottom:8px">
-        <div class="gi" style="--k:#c77dff">👨‍👩‍👧‍👦</div>
-        <div><b>Chat grupal de Familia</b><small id="gc-fam-sub">Toca para escribir a tu familia conectada</small></div>
-      </button>
-      <div class="st" style="margin:2px 2px 6px">Miembros registrados</div>
-      <div class="list" id="l-fam"></div>
+      <div hidden id="l-fam"></div><div hidden id="l-ami"></div>
     </section>
 
     <!-- AMIGOS -->
@@ -695,19 +730,12 @@ input.inp::placeholder{color:#9aa3d4}
       <div class="list" id="l-ami"></div>
     </section>
 
-    <!-- CHATS -->
+    <!-- CONVERSACIONES -->
     <section class="scr" id="s-chats">
-      <div class="top">
-        <h2>Mensajes</h2>
-        <button class="rb" data-go="add" aria-label="Añadir o invitar">➕</button>
-      </div>
-      <button class="pill glass" id="btn-filter-pill"><span id="plabel">Filtro: Todos los chats</span><span>⌄</span></button>
-      <div class="gm glass" id="gm">
-        <button data-filter="all">Todos los chats</button>
-        <button data-filter="f">Solo Familia</button>
-        <button data-filter="a">Solo Amigos</button>
-      </div>
+      <div class="top"><h2 class="screen-title">Conversaciones</h2><button class="rb" data-go="add" aria-label="Añadir contacto">＋</button></div>
       <div class="list" id="l-chats"></div>
+      <button class="pill glass" id="btn-filter-pill" hidden><span id="plabel">Todas</span><span>⌄</span></button>
+      <div class="gm glass" id="gm" hidden><button data-filter="all">Todos</button><button data-filter="f">Familia</button><button data-filter="a">Amigos</button></div>
     </section>
 
     <!-- AÑADIR E INVITAR -->
@@ -765,9 +793,41 @@ input.inp::placeholder{color:#9aa3d4}
       </div>
     </section>
 
+    <!-- NOTIFICACIONES -->
+    <section class="scr" id="s-notifs">
+      <div class="top"><h2 class="screen-title">Notificaciones</h2><button class="rb" id="notifications-clear" aria-label="Limpiar notificaciones">🗑️</button></div>
+      <div class="list" id="l-notifications"></div>
+      <div id="notifications-empty" class="call-empty"><div class="empty-icon">🔔</div>No tienes notificación.</div>
+    </section>
+
+    <!-- MIGRACIÓN DE CUENTA -->
+    <section class="scr" id="s-migration">
+      <div class="top"><button class="rb" id="migration-back" aria-label="Volver">←</button><h2 class="screen-title">Migración de cuenta</h2></div>
+      <div class="migration-switch"><button class="on" id="migration-show">Mostrar</button><button id="migration-scan">Escanear</button></div>
+      <div id="migration-show-pane" class="scroll">
+        <div class="migration-card" style="text-align:center">
+          <b>Tu perfil activo</b><div id="migration-profile-label" style="color:#A1A1A6;font-size:12px;margin-top:4px"></div>
+          <div id="migration-qr"></div><small style="color:#A1A1A6">Escanea este QR desde el otro dispositivo para reconocer tu perfil.</small>
+        </div>
+        <div class="migration-card"><b style="display:block;margin-bottom:12px">Cómo transferir tu cuenta</b>
+          <div class="migration-steps">
+            <div class="migration-step"><span class="num">1</span>Abre JICAMAVI en el dispositivo nuevo.</div>
+            <div class="migration-step"><span class="num">2</span>Entra en Migración de cuenta y selecciona «Escanear».</div>
+            <div class="migration-step"><span class="num">3</span>Escanea el código QR que aparece en este dispositivo.</div>
+            <div class="migration-step"><span class="num">4</span>Comprueba el perfil y confirma que es el tuyo.</div>
+            <div class="migration-step"><span class="num">5</span>Vuelve a iniciar sesión con tu perfil y verifica tus contactos.</div>
+          </div>
+        </div>
+        <div class="migration-card"><b>¿Ya no tienes acceso al otro dispositivo?</b><p style="color:#A1A1A6;font-size:12px;margin:7px 0">Introduce este código numérico de 6 dígitos en el dispositivo nuevo.</p><div id="migration-code" style="font-size:30px;font-weight:800;letter-spacing:7px;color:#0095F6;text-align:center;margin:10px 0"></div><button class="big2" id="migration-copy-code">Copiar código</button></div>
+      </div>
+      <div id="migration-scan-pane" class="scroll" hidden>
+        <div class="migration-card"><p style="font-size:13px;margin-bottom:10px">Apunta la cámara al QR del dispositivo anterior.</p><video id="scan-video" playsinline autoplay muted></video><button class="big2" id="scan-start" style="margin-top:10px">Activar cámara</button><p id="scan-status" style="color:#A1A1A6;font-size:12px;margin-top:8px">También puedes introducir el código de perfil manualmente.</p><input class="inp" id="scan-code" placeholder="Código de perfil (6 caracteres)" maxlength="6" style="margin-top:10px"><button class="big2" id="scan-import" style="margin-top:8px">Usar este perfil</button></div>
+      </div>
+    </section>
+
     <!-- AJUSTES -->
     <section class="scr" id="s-ajustes">
-      <div class="top"><h2>Ajustes</h2></div>
+      <div class="top"><h2>Ajustes</h2><button class="rb" data-go="migration">⇄</button></div>
       <div class="list">
         <div class="sp glass">
           <div class="avb" id="pav">?</div>
@@ -825,6 +885,7 @@ input.inp::placeholder{color:#9aa3d4}
     <button class="rb" id="c2" aria-label="Videollamada">🎥</button>
   </header>
   <div id="ms"></div>
+  <div class="quick-replies"><button data-quick="Llegué bien 👍">Llegué bien 👍</button><button data-quick="Llámame cuando puedas 📞">Llámame cuando puedas 📞</button><button data-quick="Ya voy para casa">Ya voy para casa</button></div>
   <div class="comp">
     <button class="rb" id="ph" aria-label="Enviar foto">📷</button>
     <button class="rb" id="vr" aria-label="Grabar nota de voz">🎙️</button>
@@ -888,6 +949,117 @@ let callMeta=null,callStartMs=0;
 let presence={};
 let filterG='all',addGroup='f',prevScreen='home',pendingPhotoTarget=null,clearArmed=false;
 
+let callFilter='all';
+const FIXED_PROFILES=[
+ {id:'juanangel',name:'Juan Ángel',handle:'@juanangel',role:'Administrador'},
+ {id:'mama',name:'Mamá',handle:'@mama',role:'Madre'},
+ {id:'cayetana',name:'Cayetana',handle:'@cayetana',role:'Hija'},
+ {id:'jimena',name:'Jimena',handle:'@jimena',role:'Hija'},
+ {id:'marimada',name:'Marimada',handle:'@marimada',role:'Hermana'}
+];
+let profiles=ls('jicamavi_profiles',null);
+if(!Array.isArray(profiles)||!profiles.length){
+ profiles=FIXED_PROFILES.map((p,i)=>({...p,code:i===0?me:gen()}));
+ profiles[0].name='Juan Ángel';
+ sv('jicamavi_profiles',profiles);
+}
+let activeProfileId=ls('jicamavi_active_profile','juanangel');
+let activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];
+function saveActiveProfile(){
+ activeProfile.code=me;activeProfile.name=myName||activeProfile.name;
+ sv('jicamavi_profiles',profiles);sv('jicamavi_active_profile',activeProfile.id);
+}
+function renderProfile(){
+ const p=activeProfile||profiles[0];
+ $('#active-avatar').textContent=(p.name||'?').trim()[0].toUpperCase();
+ $('#active-profile-name').textContent=p.name;
+ $('#active-profile-handle').textContent=p.handle+' · '+p.role;
+ $('#migration-profile-label').textContent=p.name+' ('+p.handle+') · '+me;
+ $('#migration-code').textContent=String(ls('jicamavi_migration_code_'+p.id,null)||(()=>{const n=String(Math.floor(100000+Math.random()*900000));sv('jicamavi_migration_code_'+p.id,n);return n})());
+ renderMigrationQR();
+}
+function switchProfile(id){
+ saveActiveProfile();
+ const next=profiles.find(p=>p.id===id);if(!next)return;
+ activeProfile=next;activeProfileId=id;
+ me=next.code||gen();myName=next.name;
+ sv('fv_code',me);sv('fv_name',myName);saveActiveProfile();
+ if(peer){try{peer.destroy()}catch(e){}peer=null}
+ renderAll();renderProfile();start();
+ toast('Perfil activo: '+next.name);
+}
+function openProfileMenu(){
+ const choices=profiles.map(p=>({p}));
+ const box=$('#pickerList');box.textContent='';
+ $('#pickerTitle').textContent='Cambiar perfil activo';
+ choices.forEach(({p})=>{
+  const b=document.createElement('button');b.className='ct glass';
+  const a=document.createElement('div');a.className='av2';a.textContent=p.name[0];
+  const cx=document.createElement('div');cx.className='cx';
+  const name=document.createElement('b');name.textContent=p.name+(p.id===activeProfile.id?' · Activo':'');
+  const sm=document.createElement('small');sm.textContent=p.handle+' · '+p.role;
+  cx.append(name,sm);b.append(a,cx);b.onclick=()=>{$('#picker').hidden=true;switchProfile(p.id)};
+  box.append(b);
+ });
+ const mig=document.createElement('button');mig.className='big2';mig.textContent='Migración de cuenta';mig.style.marginTop='10px';mig.onclick=()=>{$('#picker').hidden=true;go('migration')};box.append(mig);
+ $('#picker').hidden=false;
+}
+function renderAllContacts(){
+ const box=$('#l-allcontacts');if(!box)return;box.textContent='';
+ const q=($('#contacts-search')?.value||'').trim().toLowerCase();
+ const list=contacts.filter(c=>!q||c.name.toLowerCase().includes(q)||c.code.toLowerCase().includes(q));
+ if(!list.length){const p=document.createElement('p');p.className='call-empty';p.textContent=q?'No se encontraron contactos.':'Todavía no tienes contactos. Pulsa + para añadir un familiar.';box.append(p);return}
+ list.forEach(c=>{
+  const row=document.createElement('div');row.className='ct glass';
+  const av=document.createElement('div');av.className='av2';av.textContent=(c.name[0]||'?').toUpperCase();
+  const cx=document.createElement('div');cx.className='cx';
+  const b=document.createElement('b');b.textContent=c.name+' 🔒';
+  const sm=document.createElement('small');sm.textContent=(c.g==='a'?'Amigo':'Familiar')+' · '+presenceInfo(c.code).text;
+  cx.append(b,sm);
+  const acts=document.createElement('div');acts.className='contact-actions';
+  const callBtn=document.createElement('button');callBtn.className='rb';callBtn.textContent='📞';callBtn.onclick=e=>{e.stopPropagation();startCall(false,c.code)};
+  const chatBtn=document.createElement('button');chatBtn.className='rb';chatBtn.textContent='💬';chatBtn.onclick=e=>{e.stopPropagation();openChat(c.code)};
+  acts.append(callBtn,chatBtn);row.append(av,cx,acts);row.onclick=()=>openChat(c.code);box.append(row);
+ });
+}
+let localNotifications=ls('jicamavi_notifications',[]);
+function pushLocalNotification(title,body,kind='message'){
+ localNotifications.unshift({id:Date.now()+Math.random(),title,body,kind,ts:Date.now()});
+ localNotifications=localNotifications.slice(0,60);sv('jicamavi_notifications',localNotifications);renderNotifications();
+}
+function renderNotifications(){
+ const box=$('#l-notifications');if(!box)return;box.textContent='';
+ localNotifications.forEach(n=>{
+  const row=document.createElement('div');row.className='ct glass';
+  const av=document.createElement('div');av.className='av2';av.textContent=n.kind==='call'?'📞':'🔔';
+  const cx=document.createElement('div');cx.className='cx';
+  const b=document.createElement('b');b.textContent=n.title;
+  const sm=document.createElement('small');sm.textContent=n.body+' · '+fmtDateTime(n.ts);
+  cx.append(b,sm);row.append(av,cx);box.append(row);
+ });
+ $('#notifications-empty').hidden=localNotifications.length>0;
+}
+function renderMigrationQR(){
+ const box=$('#migration-qr');if(!box||typeof QRCode==='undefined')return;
+ box.textContent='';
+ const payload=JSON.stringify({app:'JICAMAVI',version:1,profile:activeProfile.id,name:activeProfile.name,handle:activeProfile.handle,code:me});
+ new QRCode(box,{text:payload,width:190,height:190,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+}
+let scanStream=null,scanTimer=null;
+async function startMigrationScan(){
+ if(!navigator.mediaDevices?.getUserMedia){$('#scan-status').textContent='La cámara no está disponible. Introduce el código manualmente.';return}
+ try{
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  $('#scan-video').srcObject=scanStream;await $('#scan-video').play();
+  if(!('BarcodeDetector' in window)){ $('#scan-status').textContent='Este navegador no ofrece lectura QR nativa. Introduce el código de perfil manualmente.';return}
+  const detector=new BarcodeDetector({formats:['qr_code']});
+  const scan=async()=>{if(!scanStream)return;try{const codes=await detector.detect($('#scan-video'));if(codes.length){const data=JSON.parse(codes[0].rawValue);if(data.app==='JICAMAVI'){ $('#scan-code').value=data.code||'';$('#scan-status').textContent='Perfil detectado: '+(data.name||'JICAMAVI')+'. Pulsa «Usar este perfil».';stopMigrationScan();return}}}catch(e){}scanTimer=setTimeout(scan,450)};
+  scan();
+ }catch(e){$('#scan-status').textContent='No se pudo abrir la cámara. Comprueba el permiso o introduce el código manualmente.'}
+}
+function stopMigrationScan(){if(scanTimer)clearTimeout(scanTimer);scanTimer=null;if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;$('#scan-video').srcObject=null}
+
+
 // Configuración heredada (config.js + Supabase Storage + ICE)
 const SERVER_URL=window.FAMIVOZ_CONFIG?.serverUrl||'https://PENDIENTE-CONFIGURAR-RENDER';
 const VAPID_PUBLIC_KEY=window.FAMIVOZ_CONFIG?.vapidPublicKey||'PENDIENTE_CONFIGURAR_VAPID_PUBLIC_KEY';
@@ -945,11 +1117,12 @@ function go(id){
   document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on'));
   const el=$('#s-'+id);
   if(el)el.classList.add('on');
-  document.querySelectorAll('nav.sidebar button').forEach(b=>b.classList.remove('on'));
-  const nb=$('#n-'+id);
+  document.querySelectorAll('nav.bottom-nav button').forEach(b=>b.classList.remove('on'));
+  const navKey=id==='home'?'home':id==='familia'?'familia':id==='chats'?'chats':id==='notifs'?'notifs':null;
+  const nb=navKey?$('#n-'+navKey):null;
   if(nb)nb.classList.add('on');
-  if(id==='home'||id==='familia'||id==='amigos')probeAllContacts(false);
-  if(['home','familia','amigos','chats','ajustes'].includes(id))prevScreen=id;
+  if(id==='home'||id==='familia'||id==='amigos'||id==='chats')probeAllContacts(false);
+  if(['home','familia','amigos','chats','ajustes','notifs'].includes(id))prevScreen=id;
   renderAll();
 }
 
@@ -1101,7 +1274,7 @@ function renderChats(){
 function renderCallHistory(containerId,video){
   const box=$(containerId);
   box.textContent='';
-  const items=callLog.filter(x=>!!x.video===!!video);
+  const items=callLog.filter(x=>!!x.video===!!video && (containerId!=='l-hcall'||callFilter==='all'||x.dir==='missed'));
   if(!items.length){
     const p=document.createElement('p');
     p.style.cssText='color:var(--mu);padding:12px 6px;font-size:13px';
@@ -1237,6 +1410,9 @@ function renderAll(){
   renderContactList('#l-ami','a');
   renderChats();
   renderCallHistory('#l-hcall',false);
+  const noCalls=callLog.filter(x=>!x.video&&(callFilter==='all'||x.dir==='missed')).length===0;
+  $('#calls-empty').hidden=!noCalls;
+  $('#l-hcall').hidden=noCalls;
   renderCallHistory('#l-hvid',true);
   renderFotos();
   renderAudios();
@@ -1244,6 +1420,7 @@ function renderAll(){
   const totalUnread=(groupUnread.f||0)+(groupUnread.a||0)+contacts.reduce((s,c)=>s+(c.u||0),0);
   $('#navChatBadge').hidden=totalUnread===0;
   $('#navChatBadge').textContent=totalUnread>99?'99+':String(totalUnread);
+  renderAllContacts();renderNotifications();renderProfile();
   updateNotifUI();
 }
 
@@ -1318,7 +1495,7 @@ function start(){
   });
   peer.on('disconnected',()=>{status(false,'Reconectando…');try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{
-    if(e.type==='unavailable-id'){me=gen();sv('fv_code',me);renderAll();start();return}
+    if(e.type==='unavailable-id'){me=gen();sv('fv_code',me);activeProfile.code=me;saveActiveProfile();renderAll();start();return}
     if(e.type==='peer-unavailable'){
       const m=/famivoz-([A-Z0-9]{6})/i.exec(e.message||'');
       if(m){presence[m[1].toUpperCase()]='offline';renderAll()}
@@ -1484,9 +1661,9 @@ function onData(code,d){
   else if(d.group)target=GROUP_FAM;
   const sender=d.group?(d.name||nameOf(code)):null;
 
-  if(d.t==='msg')addMessage(target,{me:false,text:d.text,sender});
-  else if(d.t==='imgurl'&&typeof d.url==='string')addMessage(target,{me:false,img:d.url,sender});
-  else if(d.t==='audio'&&typeof d.url==='string')addMessage(target,{me:false,audio:d.url,sender});
+  if(d.t==='msg'){addMessage(target,{me:false,text:d.text,sender});pushLocalNotification('Mensaje de '+(d.name||nameOf(code)),d.text||'Nuevo mensaje','message');}
+  else if(d.t==='imgurl'&&typeof d.url==='string'){addMessage(target,{me:false,img:d.url,sender});pushLocalNotification('Foto de '+(d.name||nameOf(code)),'Te han enviado una foto','message');}
+  else if(d.t==='audio'&&typeof d.url==='string'){addMessage(target,{me:false,audio:d.url,sender});pushLocalNotification('Nota de voz de '+(d.name||nameOf(code)),'Te han enviado un audio','message');}
 
   if(cur!==target||$('#chat').hidden){
     if(target===GROUP_FAM){groupUnread.f=(groupUnread.f||0)+1;sv('fv_gu',groupUnread)}
@@ -1908,7 +2085,34 @@ $('#cm').onclick=()=>{if(!stream)return;const t=stream.getVideoTracks()[0];if(!t
 $('#rj').onclick=()=>{if(inc)inc.close();inc=null;ring(false);$('#inc').hidden=true;if(callMeta){recordCall(callMeta.code,callMeta.video,'missed',0);callMeta=null}};
 $('#ac2').onclick=answer;
 
+
+/* ---------- NUEVA INTERFAZ AMOLED ---------- */
+$('#profile-open').onclick=openProfileMenu;
+$('#contacts-add').onclick=()=>{selAddGroup('f');go('add');switchAddTab('c')};
+$('#btn-add-friend').onclick=()=>{selAddGroup('a');go('add');switchAddTab('c')};
+$('#contacts-search-toggle').onclick=()=>{$('#contacts-search-wrap').hidden=!$('#contacts-search-wrap').hidden;if(!$('#contacts-search-wrap').hidden)$('#contacts-search').focus()};
+$('#contacts-search').oninput=renderAllContacts;
+$('#contacts-invite').onclick=()=>{go('add');switchAddTab('i')};
+$('#contacts-transfer').onclick=()=>go('migration');
+$('#calls-all').onclick=()=>{callFilter='all';$('#calls-all').classList.add('on');$('#calls-missed').classList.remove('on');renderAll()};
+$('#calls-missed').onclick=()=>{callFilter='missed';$('#calls-missed').classList.add('on');$('#calls-all').classList.remove('on');renderAll()};
+$('#calls-clear').onclick=()=>{if(!callLog.length){toast('No hay llamadas que borrar');return}if(confirm('¿Borrar el historial de llamadas de este dispositivo?')){callLog=[];sv('fv_calls',callLog);renderAll()}};
+$('#calls-create').onclick=()=>{const u=inviteUrl();if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast('Enlace de invitación copiado')).catch(()=>toast(u));else toast(u)};
+$('#notifications-clear').onclick=()=>{localNotifications=[];sv('jicamavi_notifications',localNotifications);renderNotifications();toast('Notificaciones limpiadas')};
+$('#migration-back').onclick=()=>go('home');
+$('#migration-show').onclick=()=>{stopMigrationScan();$('#migration-show').classList.add('on');$('#migration-scan').classList.remove('on');$('#migration-show-pane').hidden=false;$('#migration-scan-pane').hidden=true;renderProfile()};
+$('#migration-scan').onclick=()=>{$('#migration-scan').classList.add('on');$('#migration-show').classList.remove('on');$('#migration-show-pane').hidden=true;$('#migration-scan-pane').hidden=false};
+$('#scan-start').onclick=startMigrationScan;
+$('#scan-import').onclick=()=>{const code=$('#scan-code').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('Introduce un código de perfil válido de 6 caracteres');return}addContact(code,'Perfil migrado','f');toast('Perfil reconocido y añadido a tus contactos. Para recuperar mensajes y archivos, utiliza una copia de seguridad del dispositivo anterior.');stopMigrationScan();go('familia')};
+$('#migration-copy-code').onclick=()=>{const code=$('#migration-code').textContent;if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Código copiado')).catch(()=>toast(code));else toast(code)};
+document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{$('#tx').value=b.dataset.quick;sendMsg()});
+document.querySelectorAll('nav.bottom-nav [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
 // Arranque
+if(!myName){myName='Juan Ángel';sv('fv_name',myName)}
+activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];
+if(activeProfile.id==='juanangel'&&!activeProfile.code)activeProfile.code=me;
+me=activeProfile.code||me;myName=activeProfile.name||myName;sv('fv_code',me);sv('fv_name',myName);saveActiveProfile();
 renderAll();
 start();
 handleLaunchParams();
